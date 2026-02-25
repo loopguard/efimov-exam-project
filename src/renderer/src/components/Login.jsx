@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import logoImage from '@resources/images/Icon.JPG';
-import { domainConfig } from '../../config/domain-config';
+import { domainConfig } from '../../../config/domain-config';
 import './Login.css';
 
 function Login({ onLogin }) {

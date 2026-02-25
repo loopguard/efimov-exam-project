@@ -1,0 +1,39 @@
+@startuml ClientFlow
+title Последовательность действий: Авторизованный клиент
+
+actor "Авторизованный клиент" as Client
+participant "Окно входа" as Login
+participant "Каталог товаров" as Catalog
+database "База данных\n(PostgreSQL)" as DB
+
+Client -> Login : Открыть приложение
+activate Login
+Login -> Client : Показ формы авторизации
+
+Client -> Login : Ввести логин и пароль\nи отправить форму
+Login -> DB : auth(login, password)
+DB --> Login : Результат авторизации\nuser{ id, full_name, role='Авторизированный клиент' }
+
+alt Авторизация успешна
+  Login -> Catalog : onLogin(user)\n+ navigate('/products')
+  deactivate Login
+
+  activate Catalog
+  Catalog -> DB : getProducts({})\n(загрузка каталога)
+  DB --> Catalog : Список товаров
+
+  Catalog -> Catalog : Подготовка карточек товаров\nи оформление по правилам
+  Catalog -> Client : Показ каталога\n(без фильтров и поиска,\nбез кнопки перехода к заказам,\nбез добавления/редактирования товаров)
+
+  Client -> Catalog : Просмотр товаров\n(поиск только \"глазами\",\nбез управляемых фильтров)
+
+  ... Завершение работы ...
+  Client -> Catalog : Нажать \"Выход\"
+  Catalog -> Login : onLogout() + navigate('/')
+  deactivate Catalog
+else Ошибка авторизации
+  DB --> Login : success = false,\nmessage = 'Неверный логин или пароль'
+  Login -> Client : Показ сообщения об ошибке
+end
+
+@enduml

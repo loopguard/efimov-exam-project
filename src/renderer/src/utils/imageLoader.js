@@ -1,46 +1,26 @@
 import placeholderImage from '@resources/images/picture.png';
-import napoleon from '@resources/images/napoleon.jpg';
-import redVelvet from '@resources/images/red_velvet.jpg';
-import medovik from '@resources/images/medovik.jpg';
-import ptichyeMoloko from '@resources/images/ptichye_moloko.jpg';
-import truffel from '@resources/images/truffel.jpg';
-import fruitParadise from '@resources/images/fruit_paradise.jpg';
-import prague from '@resources/images/prague.jpg';
-import cupcakes from '@resources/images/cupcakes.jpg';
-import snickers from '@resources/images/snickers.jpg';
-import carrotCake from '@resources/images/carrot_cake.jpg';
-import nyCheesecake from '@resources/images/ny_cheesecake.jpg';
-import raspberryMousse from '@resources/images/raspberry_mousse.jpg';
-import smeshariki from '@resources/images/smeshariki.jpg';
-import coffeeGlace from '@resources/images/coffee_glace.jpg';
-import weddingCake from '@resources/images/wedding_cake.jpg';
-import tiramisu from '@resources/images/tiramisu.jpg';
-import kartoshka from '@resources/images/kartoshka.jpg';
-import lemonCurd from '@resources/images/lemon_curd.jpg';
-import blackForest from '@resources/images/black_forest.jpg';
-import glutenFree from '@resources/images/gluten_free.jpg';
+import img1 from '@resources/images/1.JPG';
+import img2 from '@resources/images/2.JPG';
+import img3 from '@resources/images/3.JPG';
+import img4 from '@resources/images/4.JPG';
+import img5 from '@resources/images/5.JPG';
+import img6 from '@resources/images/6.JPG';
+import img7 from '@resources/images/7.JPG';
+import img8 from '@resources/images/8.JPG';
+import img9 from '@resources/images/9.JPG';
+import img10 from '@resources/images/10.JPG';
 
 const imageMap = {
-  'napoleon.jpg': napoleon,
-  'red_velvet.jpg': redVelvet,
-  'medovik.jpg': medovik,
-  'ptichye_moloko.jpg': ptichyeMoloko,
-  'truffel.jpg': truffel,
-  'fruit_paradise.jpg': fruitParadise,
-  'prague.jpg': prague,
-  'cupcakes.jpg': cupcakes,
-  'snickers.jpg': snickers,
-  'carrot_cake.jpg': carrotCake,
-  'ny_cheesecake.jpg': nyCheesecake,
-  'raspberry_mousse.jpg': raspberryMousse,
-  'smeshariki.jpg': smeshariki,
-  'coffee_glace.jpg': coffeeGlace,
-  'wedding_cake.jpg': weddingCake,
-  'tiramisu.jpg': tiramisu,
-  'kartoshka.jpg': kartoshka,
-  'lemon_curd.jpg': lemonCurd,
-  'black_forest.jpg': blackForest,
-  'gluten_free.jpg': glutenFree,
+  '1.jpg': img1,
+  '2.jpg': img2,
+  '3.jpg': img3,
+  '4.jpg': img4,
+  '5.jpg': img5,
+  '6.jpg': img6,
+  '7.jpg': img7,
+  '8.jpg': img8,
+  '9.jpg': img9,
+  '10.jpg': img10
 };
 
 export const getProductImageSync = (photo) => {

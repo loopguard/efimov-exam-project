@@ -1,10 +1,6 @@
-// Конфигурация предметной области
-// Этот файл содержит все настройки, которые нужно изменить для адаптации под новую предметную область
-
 export const domainConfig = {
-  // Название приложения
-  appName: 'Кондитерская "Сладкий рай"',
-  
+  appName: 'ООО «ВелосипедДрайв»',
+
   // Названия таблиц БД
   tables: {
     users: 'users',
@@ -13,18 +9,17 @@ export const domainConfig = {
     orderItems: 'order_items',
     pickupPoints: 'pickup_points'
   },
-  
+
   // Названия колонок БД
   columns: {
-    // Таблица products
     product: {
       id: 'id',
       article: 'article',
       name: 'name',
       unit: 'unit',
       price: 'price',
-      confectionery: 'confectionery', // Производитель/Кондитерская (адаптировать под предметную область)
-      cakeType: 'cake_type', // Тип торта (адаптировать под предметную область)
+      brand: 'brand',
+      bikeType: 'bike_type',
       category: 'category',
       discount: 'discount',
       stockQuantity: 'stock_quantity',
@@ -33,7 +28,6 @@ export const domainConfig = {
       createdAt: 'created_at',
       updatedAt: 'updated_at'
     },
-    // Таблица orders
     order: {
       id: 'id',
       orderNumber: 'order_number',
@@ -46,7 +40,6 @@ export const domainConfig = {
       createdAt: 'created_at',
       updatedAt: 'updated_at'
     },
-    // Таблица users
     user: {
       id: 'id',
       role: 'role',
@@ -55,13 +48,11 @@ export const domainConfig = {
       password: 'password',
       createdAt: 'created_at'
     },
-    // Таблица pickup_points
     pickupPoint: {
       id: 'id',
       address: 'address',
       createdAt: 'created_at'
     },
-    // Таблица order_items
     orderItem: {
       id: 'id',
       orderId: 'order_id',
@@ -70,14 +61,14 @@ export const domainConfig = {
       createdAt: 'created_at'
     }
   },
-  
+
   // Роли пользователей
   roles: {
     admin: 'Администратор',
     manager: 'Менеджер',
     client: 'Авторизированный клиент'
   },
-  
+
   // Статусы заказов
   orderStatuses: {
     new: 'Новый',
@@ -85,7 +76,7 @@ export const domainConfig = {
     completed: 'Завершен',
     cancelled: 'Отменен'
   },
-  
+
   // Тексты для UI - Общие
   ui: {
     common: {
@@ -108,7 +99,7 @@ export const domainConfig = {
       confirm: 'Подтверждение',
       required: '*'
     },
-    
+
     // Тексты для страницы входа
     login: {
       title: 'Вход в систему',
@@ -120,51 +111,54 @@ export const domainConfig = {
       errorDb: 'Ошибка при подключении к базе данных',
       invalidCredentials: 'Неверный логин или пароль'
     },
-    
+
     // Тексты для товаров
     products: {
-      title: 'Каталог товаров',
-      addProduct: '+ Добавить товар',
-      editProduct: 'Редактирование товара',
-      addProductTitle: 'Добавление товара',
-      noProducts: 'Товары не найдены',
+      title: 'Каталог велосипедов',
+      addProduct: '+ Добавить велосипед',
+      editProduct: 'Редактирование велосипеда',
+      addProductTitle: 'Добавление велосипеда',
+      noProducts: 'Велосипеды не найдены',
       filtersTitle: 'Фильтры и поиск',
       searchPlaceholder: 'Название или описание',
       categoryLabel: 'Категория:',
       allCategories: 'Все категории',
-      cakeTypeLabel: 'Тип торта:', // Адаптировать под предметную область
+      cakeTypeLabel: 'Тип велосипеда:',
       allTypes: 'Все типы',
-      confectioneryLabel: 'Кондитерская:', // Адаптировать под предметную область
-      allConfectioneries: 'Все кондитерские',
+      confectioneryLabel: 'Бренд:',
+      allConfectioneries: 'Все бренды',
       supplierLabel: 'Поставщик:',
       allSuppliers: 'Все поставщики',
       priceFromLabel: 'Цена от:',
       priceToLabel: 'Цена до:',
+      discountRangeLabel: 'Диапазон скидки:',
+      allDiscountRanges: 'Все диапазоны',
+      discountRangeLow: '0–11,99%',
+      discountRangeMedium: '12–18,99%',
+      discountRangeHigh: '19% и более',
       sortBy: 'Сортировка:',
       sortByName: 'По названию',
       sortByPrice: 'По цене',
       sortByDiscount: 'По скидке',
       sortByStock: 'По количеству на складе',
-      // Поля карточки товара
-      descriptionLabel: 'Описание товара:',
+      descriptionLabel: 'Описание велосипеда:',
       noDescription: 'Нет описания',
-      manufacturerLabel: 'Производитель / Поставщик:',
+      manufacturerLabel: 'Производитель / Бренд:',
       priceLabel: 'Цена:',
       unitLabel: 'Единица измерения:',
       stockQuantityLabel: 'Количество на складе:',
       discountLabel: 'Действующая скидка',
       stockUnit: 'шт.',
       currency: 'руб.',
-      // Сообщения
-      deleteConfirm: 'Вы уверены, что хотите удалить этот товар?',
-      deleteSuccess: 'Товар успешно удален',
-      deleteError: 'Не удалось удалить товар',
-      deleteErrorInOrder: 'Невозможно удалить товар, который присутствует в заказе',
-      saveSuccess: 'Товар успешно сохранен',
-      saveError: 'Не удалось сохранить товар',
-      loadError: 'Ошибка получения товаров'
+      deleteConfirm: 'Вы уверены, что хотите удалить этот велосипед?',
+      deleteSuccess: 'Велосипед успешно удален',
+      deleteError: 'Не удалось удалить велосипед',
+      deleteErrorInOrder: 'Невозможно удалить велосипед, который присутствует в заказе',
+      saveSuccess: 'Велосипед успешно сохранен',
+      saveError: 'Не удалось сохранить велосипед',
+      loadError: 'Ошибка получения велосипедов. Проверьте подключение к базе данных и попробуйте снова.'
     },
-    
+
     // Тексты для заказов
     orders: {
       title: 'Заказы',
@@ -178,7 +172,6 @@ export const domainConfig = {
       allStatuses: 'Все статусы',
       sortByDate: 'По дате',
       sortByAddress: 'По адресу пункта выдачи',
-      // Поля формы заказа
       orderNumberLabel: 'Номер заказа:',
       orderDateLabel: 'Дата заказа',
       deliveryDateLabel: 'Дата доставки',
@@ -187,7 +180,6 @@ export const domainConfig = {
       statusLabelForm: 'Статус заказа',
       selectPickupPoint: 'Выберите пункт выдачи',
       selectStatus: 'Выберите статус',
-      // Таблица заказов
       orderNumberHeader: 'Номер заказа',
       orderDateHeader: 'Дата заказа',
       deliveryDateHeader: 'Дата доставки',
@@ -196,7 +188,6 @@ export const domainConfig = {
       codeHeader: 'Код для получения',
       statusHeader: 'Статус заказа',
       actionsHeader: 'Действия',
-      // Сообщения
       deleteConfirm: 'Вы уверены, что хотите удалить этот заказ?',
       deleteSuccess: 'Заказ успешно удален',
       deleteError: 'Не удалось удалить заказ',
@@ -206,22 +197,22 @@ export const domainConfig = {
       orderNotFound: 'Заказ не найден',
       deliveryDateBeforeOrderError: 'Дата доставки не может быть раньше даты заказа'
     },
-    
+
     // Тексты для формы товара
     productForm: {
       basicInfo: 'Основная информация',
       imageSection: 'Изображение',
       characteristics: 'Характеристики и цены',
-      idLabel: 'ID товара:',
+      idLabel: 'ID велосипеда:',
       articleLabel: 'Артикул',
-      nameLabel: 'Наименование товара',
-      categoryLabel: 'Категория товара',
+      nameLabel: 'Наименование велосипеда',
+      categoryLabel: 'Категория велосипеда',
       selectCategory: 'Выберите категорию',
-      descriptionLabel: 'Описание товара:',
-      cakeTypeLabel: 'Тип торта:', // Адаптировать под предметную область
-      selectCakeType: 'Выберите тип торта',
-      manufacturerLabel: 'Производитель',
-      selectManufacturer: 'Выберите производителя',
+      descriptionLabel: 'Описание велосипеда:',
+      cakeTypeLabel: 'Тип велосипеда:',
+      selectCakeType: 'Выберите тип велосипеда',
+      manufacturerLabel: 'Бренд',
+      selectManufacturer: 'Выберите бренд',
       supplierLabel: 'Поставщик',
       priceLabel: 'Цена (руб.)',
       priceHint: 'Может включать сотые части (например, 123.45)',
@@ -233,14 +224,13 @@ export const domainConfig = {
       selectImage: 'Выбрать изображение',
       replaceImage: 'Заменить изображение',
       saveButton: 'Сохранить изменения',
-      addButton: 'Добавить товар',
+      addButton: 'Добавить велосипед',
       saving: 'Сохранение...',
       cancelConfirm: 'Вы уверены, что хотите отменить изменения?',
-      // Валидация
       articleRequired: 'Артикул обязателен для заполнения',
-      nameRequired: 'Наименование товара обязательно для заполнения',
-      categoryRequired: 'Категория обязательна для выбора',
-      manufacturerRequired: 'Производитель обязателен для выбора',
+      nameRequired: 'Наименование велосипеда обязательно для заполнения',
+      categoryRequired: 'Категория велосипеда обязательна для выбора',
+      manufacturerRequired: 'Бренд обязателен для выбора',
       supplierRequired: 'Поставщик обязателен для заполнения',
       priceRequired: 'Цена должна быть неотрицательным числом',
       stockRequired: 'Количество на складе должно быть неотрицательным числом',
@@ -248,10 +238,10 @@ export const domainConfig = {
       unitRequired: 'Единица измерения обязательна для заполнения',
       imageError: 'Выбранный файл не является изображением',
       validationError: 'Пожалуйста, исправьте ошибки в форме',
-      productNotFound: 'Товар не найден',
-      articleExists: 'Товар с таким артикулом уже существует'
+      productNotFound: 'Велосипед не найден',
+      articleExists: 'Велосипед с таким артикулом уже существует'
     },
-    
+
     // Тексты для формы заказа
     orderForm: {
       basicInfo: 'Основная информация',
@@ -267,7 +257,6 @@ export const domainConfig = {
       addButton: 'Добавить заказ',
       saving: 'Сохранение...',
       cancelConfirm: 'Вы уверены, что хотите отменить изменения?',
-      // Валидация
       orderDateRequired: 'Дата заказа обязательна для заполнения',
       deliveryDateRequired: 'Дата доставки обязательна для заполнения',
       pickupPointRequired: 'Адрес пункта выдачи обязателен для выбора',
@@ -276,15 +265,15 @@ export const domainConfig = {
       orderNotFound: 'Заказ не найден'
     }
   },
-  
+
   // Названия CSV файлов для импорта
   csvFiles: {
-    users: 'user.csv',
-    pickupPoints: 'punkt_vydachy_zakazov.csv', // Адаптировать под предметную область
-    products: 'tovar.csv', // Адаптировать под предметную область
-    orders: 'order.csv'
+  users: 'users.csv',
+  pickupPoints: 'pickup_points.csv',
+  products: 'items.csv',
+  orders: 'orders.csv'
   },
-  
+
   // Маппинг колонок CSV для импорта
   csvColumns: {
     users: {
@@ -297,12 +286,13 @@ export const domainConfig = {
       article: 'Артикул',
       name: 'Наименование товара',
       unit: 'Единица измерения',
-      price: 'Цена (руб.)',
-      confectionery: 'Кондитерская / Бренд', // Адаптировать под предметную область
-      cakeType: 'Тип торта', // Адаптировать под предметную область
-      category: 'Категория торта', // Адаптировать под предметную область
-      discount: 'Действующая скидка (%)',
-      stockQuantity: 'Кол-во на складе (шт.)',
+      price: 'Цена',
+      supplier: 'Поставщик',
+      brand: 'Производитель',
+      bikeType: 'Категория товара',
+      category: 'Категория товара',
+      discount: 'Действующая скидка',
+      stockQuantity: 'Кол-во на складе',
       description: 'Описание товара',
       photo: 'Фото'
     },
@@ -314,7 +304,7 @@ export const domainConfig = {
       fullName: 'ФИО авторизированного клиента',
       code: 'Код для получения',
       status: 'Статус заказа',
-      articles: 'Артикул заказа' // Формат: "T001C1, 2, T002F4, 1"
+      articles: 'Артикул заказа'
     }
   }
 };

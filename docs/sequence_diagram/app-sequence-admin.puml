@@ -1,0 +1,125 @@
+@startuml AdminFlow
+title Последовательность действий: Администратор
+
+actor "Администратор" as Admin
+participant "Окно входа" as Login
+participant "Каталог товаров" as Catalog
+participant "Форма товара" as ProductForm
+participant "Список заказов" as Orders
+participant "Форма заказа" as OrderForm
+database "База данных\n(PostgreSQL)" as DB
+
+Admin -> Login : Открыть приложение
+activate Login
+Login -> Admin : Показ формы авторизации
+
+Admin -> Login : Ввод логина и пароля\nи отправка формы
+Login -> DB : auth(login, password)
+DB --> Login : user{ role='Администратор' }
+
+Login -> Catalog : onLogin(user)\n+ navigate('/products')
+deactivate Login
+
+activate Catalog
+Catalog -> DB : getProducts({})\n(первая загрузка каталога)
+DB --> Catalog : Список товаров
+
+Catalog -> Catalog : Показ каталога\n+ панель фильтров и сортировки\n+ кнопка \"Добавить товар\"\n+ кнопка перехода к \"Заказам\"
+
+loop Фильтрация и поиск
+  Admin -> Catalog : Изменить фильтры / поиск / сортировку
+  Catalog -> DB : getProducts(filterParams)
+  DB --> Catalog : Отфильтрованный список
+  Catalog -> Admin : Обновлённый каталог
+end
+
+== Управление товарами ==
+
+Admin -> Catalog : Нажать \"Добавить товар\"
+Catalog -> ProductForm : navigate('/product-form')
+deactivate Catalog
+
+activate ProductForm
+ProductForm -> ProductForm : Проверка роли:\nразрешён только Администратор
+ProductForm -> DB : getProductCategories(),\ngetBrands(), getBikeTypes(),\n[+ при редактировании] getProductById(id)\n/ getNextProductId()
+DB --> ProductForm : Справочники и данные товара
+
+Admin -> ProductForm : Заполнить / изменить поля\nтовара и отправить форму
+ProductForm -> DB : addProduct(productData)\nили updateProduct(id, productData)
+DB --> ProductForm : Результат сохранения
+ProductForm -> Admin : Сообщение об успехе
+ProductForm -> Catalog : navigate('/products')\n(+ onSave для обновления списка)
+deactivate ProductForm
+
+activate Catalog
+Catalog -> DB : getProducts({})\n(повторная загрузка каталога)
+DB --> Catalog : Обновлённый список товаров
+
+... Аналогично возможны действия\nпо удалению товара (deleteProduct)\nс проверкой участия в заказах ...
+
+== Переход к заказам ==
+
+Admin -> Catalog : Нажать кнопку \"Заказы\"
+Catalog -> Orders : navigate('/orders')
+deactivate Catalog
+
+activate Orders
+Orders -> DB : getOrders(filterParams)\n+ getOrderStatuses()
+DB --> Orders : Список заказов и статусы
+
+Orders -> Admin : Показ таблицы заказов\n+ панель поиска и фильтрации\n+ сортировка\n+ кнопка \"Добавить заказ\"\n+ иконки редактирования/удаления
+
+== Добавление заказа ==
+
+Admin -> Orders : Нажать \"Добавить заказ\"
+Orders -> OrderForm : navigate('/order-form')
+deactivate Orders
+
+activate OrderForm
+OrderForm -> OrderForm : Проверка роли:\nразрешён только Администратор
+OrderForm -> DB : getPickupPoints()\n+ [при добавлении] getNextOrderNumber()
+DB --> OrderForm : Пункты выдачи и номер заказа
+
+OrderForm -> OrderForm : Генерация кода получения\n(случайный 4‑значный код)
+
+Admin -> OrderForm : Заполнить даты, пункт выдачи,\nстатус, при необходимости код\nи отправить форму
+OrderForm -> DB : addOrder(orderData)
+DB --> OrderForm : Результат сохранения
+OrderForm -> Admin : Сообщение об успехе
+OrderForm -> Orders : navigate('/orders')\n(+ onSave для обновления списка)
+deactivate OrderForm
+
+activate Orders
+Orders -> DB : getOrders(filterParams)\n(обновлённый список)
+DB --> Orders : Список заказов
+
+== Редактирование/удаление заказа ==
+
+Admin -> Orders : Клик по строке заказа\nили по иконке ✏️
+Orders -> OrderForm : navigate('/order-form', { orderId })
+deactivate Orders
+
+activate OrderForm
+OrderForm -> DB : getPickupPoints(), getOrderById(orderId)
+DB --> OrderForm : Данные заказа и пункты выдачи
+Admin -> OrderForm : Изменение данных и отправка
+OrderForm -> DB : updateOrder(orderId, orderData)
+DB --> OrderForm : Результат сохранения
+OrderForm -> Orders : navigate('/orders')
+deactivate OrderForm
+
+activate Orders
+... Аналогично при удалении заказа:\nconfirm() → deleteOrder(id) → обновление списка ...
+
+== Завершение работы ==
+
+Admin -> Orders : Нажать \"Каталог товаров\"\nили перейти в каталог
+Orders -> Catalog : navigate('/products')
+deactivate Orders
+
+Admin -> Catalog : Нажать \"Выход\"
+Catalog -> Login : onLogout() + navigate('/')
+deactivate Catalog
+
+@enduml
+

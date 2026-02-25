@@ -1,0 +1,77 @@
+@startuml ManagerFlow
+title Последовательность действий: Менеджер
+
+actor "Менеджер" as Manager
+participant "Окно входа" as Login
+participant "Каталог товаров" as Catalog
+participant "Список заказов" as Orders
+database "База данных\n(PostgreSQL)" as DB
+
+Manager -> Login : Открыть приложение
+activate Login
+Login -> Manager : Показ формы авторизации
+
+Manager -> Login : Ввод логина и пароля\nи отправка формы
+Login -> DB : auth(login, password)
+DB --> Login : user{ role='Менеджер' }
+
+Login -> Catalog : onLogin(user)\n+ navigate('/products')
+deactivate Login
+
+activate Catalog
+Catalog -> DB : getProducts({})\n(первая загрузка каталога)
+DB --> Catalog : Список товаров
+
+Catalog -> Catalog : Показ каталога\n+ панель фильтров и сортировки\n(категория, тип, бренд,\nцена, поиск, скидка)
+
+loop Фильтрация и поиск
+  Manager -> Catalog : Изменение фильтров / сортировки\n/ строки поиска
+  Catalog -> DB : getProducts(filterParams)\n(фильтры и сортировка на уровне БД)
+  DB --> Catalog : Отфильтрованный список товаров
+  Catalog -> Catalog : Доп. фильтр по диапазону скидки\nна стороне клиента
+  Catalog -> Manager : Обновленный список карточек
+end
+
+Manager -> Catalog : Просмотр деталей товара\n(клик по карточке только\nдля просмотра информации)
+note right
+Менеджер не может
+добавлять/удалять/редактировать
+товары (нет перехода
+к ProductForm).
+end note
+
+Manager -> Catalog : Нажать кнопку \"Заказы\"\n(доступна для менеджера)
+Catalog -> Orders : navigate('/orders')
+deactivate Catalog
+
+activate Orders
+Orders -> DB : getOrders(filterParams)\n(по умолчанию — все заказы)
+DB --> Orders : Список заказов
+
+Orders -> Manager : Показ таблицы заказов\n+ панель поиска и фильтрации\nпо статусу, сортировка по\nдате и адресу
+
+loop Фильтрация и анализ заказов
+  Manager -> Orders : Настройка поиска,\nфильтров и сортировки
+  Orders -> DB : getOrders(filterParams)
+  DB --> Orders : Обновлённый список заказов
+  Orders -> Manager : Обновленная таблица
+end
+
+note right of Orders
+Менеджер не может
+создавать, редактировать
+и удалять заказы
+(кнопки и переход
+к OrderForm недоступны).
+end note
+
+Manager -> Orders : Нажать кнопку \"Каталог товаров\"
+Orders -> Catalog : navigate('/products')
+deactivate Orders
+
+... Завершение работы ...
+Manager -> Catalog : Нажать \"Выход\"
+Catalog -> Login : onLogout() + navigate('/')
+deactivate Catalog
+
+@enduml

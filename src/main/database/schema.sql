@@ -1,4 +1,4 @@
--- База данных для кондитерской "Сладкий рай"
+-- База данных для ООО «ВелосипедДрайв» (магазин велосипедов)
 -- Схема в 3 нормальной форме с обеспечением ссылочной целостности
 
 -- Удаление существующих таблиц (если есть)
@@ -25,15 +25,15 @@ CREATE TABLE pickup_points (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
--- Создание таблицы товаров (тортов)
+-- Создание таблицы товаров (велосипедов)
 CREATE TABLE products (
     id SERIAL PRIMARY KEY,
     article VARCHAR(50) NOT NULL UNIQUE,
     name VARCHAR(255) NOT NULL,
     unit VARCHAR(50) NOT NULL,
     price DECIMAL(10, 2) NOT NULL CHECK (price >= 0),
-    confectionery VARCHAR(255) NOT NULL,
-    cake_type VARCHAR(255) NOT NULL,
+    brand VARCHAR(255) NOT NULL,
+    bike_type VARCHAR(255) NOT NULL,
     category VARCHAR(255) NOT NULL,
     discount INTEGER NOT NULL DEFAULT 0 CHECK (discount >= 0 AND discount <= 100),
     stock_quantity INTEGER NOT NULL DEFAULT 0 CHECK (stock_quantity >= 0),
@@ -76,8 +76,8 @@ CREATE INDEX idx_users_login ON users(login);
 CREATE INDEX idx_users_role ON users(role);
 CREATE INDEX idx_products_article ON products(article);
 CREATE INDEX idx_products_category ON products(category);
-CREATE INDEX idx_products_cake_type ON products(cake_type);
-CREATE INDEX idx_products_confectionery ON products(confectionery);
+CREATE INDEX idx_products_bike_type ON products(bike_type);
+CREATE INDEX idx_products_brand ON products(brand);
 CREATE INDEX idx_orders_order_number ON orders(order_number);
 CREATE INDEX idx_orders_user_id ON orders(user_id);
 CREATE INDEX idx_orders_status ON orders(status);
@@ -88,7 +88,7 @@ CREATE INDEX idx_order_items_product_id ON order_items(product_id);
 -- Комментарии к таблицам
 COMMENT ON TABLE users IS 'Таблица пользователей системы (администраторы, менеджеры, клиенты)';
 COMMENT ON TABLE pickup_points IS 'Таблица пунктов выдачи заказов';
-COMMENT ON TABLE products IS 'Таблица товаров (тортов)';
+COMMENT ON TABLE products IS 'Таблица товаров (велосипедов)';
 COMMENT ON TABLE orders IS 'Таблица заказов';
 COMMENT ON TABLE order_items IS 'Таблица позиций заказа (связь заказов и товаров)';
 

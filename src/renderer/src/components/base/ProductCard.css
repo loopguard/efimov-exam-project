@@ -17,11 +17,12 @@
 }
 
 .product-row.high-discount {
-  background-color: #e8f5e9;
+  background-color: #483D8B;
+  color: #fff;
 }
 
 .product-row.out-of-stock {
-  background-color: #e3f2fd;
+  background-color: #D3D3D3;
 }
 
 .product-actions {
@@ -111,12 +112,12 @@
 
 .price-original {
   text-decoration: line-through;
-  color: #999;
+  color: red;
   margin-right: 10px;
 }
 
 .price-final {
-  color: #f44336;
+  color: #000;
   font-weight: bold;
 }
 

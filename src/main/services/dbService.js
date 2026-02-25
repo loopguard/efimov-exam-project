@@ -28,15 +28,15 @@ class DbService {
       paramIndex += 2;
     }
 
-    if (filters.cakeType) {
-      query += ` AND cake_type = $${paramIndex}`;
-      params.push(filters.cakeType);
+    if (filters.bikeType) {
+      query += ` AND bike_type = $${paramIndex}`;
+      params.push(filters.bikeType);
       paramIndex++;
     }
 
-    if (filters.confectionery) {
-      query += ` AND confectionery = $${paramIndex}`;
-      params.push(filters.confectionery);
+    if (filters.brand) {
+      query += ` AND brand = $${paramIndex}`;
+      params.push(filters.brand);
       paramIndex++;
     }
 
@@ -57,17 +57,11 @@ class DbService {
         name ILIKE $${paramIndex} OR 
         description ILIKE $${paramIndex} OR 
         category ILIKE $${paramIndex} OR 
-        cake_type ILIKE $${paramIndex} OR 
-        confectionery ILIKE $${paramIndex} OR
+        bike_type ILIKE $${paramIndex} OR 
+        brand ILIKE $${paramIndex} OR
         article ILIKE $${paramIndex}
       )`;
       params.push(`%${filters.search}%`);
-      paramIndex++;
-    }
-
-    if (filters.supplier) {
-      query += ` AND confectionery = $${paramIndex}`;
-      params.push(filters.supplier);
       paramIndex++;
     }
 
@@ -91,14 +85,14 @@ class DbService {
     return result.rows.map(r => r.category);
   }
 
-  async getCakeTypes() {
-    const result = await this.client.query('SELECT DISTINCT cake_type FROM products ORDER BY cake_type');
-    return result.rows.map(r => r.cake_type);
+  async getBikeTypes() {
+    const result = await this.client.query('SELECT DISTINCT bike_type FROM products ORDER BY bike_type');
+    return result.rows.map(r => r.bike_type);
   }
 
-  async getConfectioneries() {
-    const result = await this.client.query('SELECT DISTINCT confectionery FROM products ORDER BY confectionery');
-    return result.rows.map(r => r.confectionery);
+  async getBrands() {
+    const result = await this.client.query('SELECT DISTINCT brand FROM products ORDER BY brand');
+    return result.rows.map(r => r.brand);
   }
 
   async getProductById(productId) {
@@ -127,7 +121,7 @@ class DbService {
       throw new Error('Артикул и название товара обязательны');
     }
     const result = await this.client.query(
-      `INSERT INTO products (article, name, unit, price, confectionery, cake_type, category, discount, stock_quantity, description, photo)
+      `INSERT INTO products (article, name, unit, price, brand, bike_type, category, discount, stock_quantity, description, photo)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
        RETURNING *`,
       [
@@ -135,8 +129,8 @@ class DbService {
         productData.name,
         productData.unit,
         productData.price,
-        productData.confectionery,
-        productData.cakeType,
+        productData.brand,
+        productData.bikeType,
         productData.category,
         productData.discount,
         productData.stockQuantity,
@@ -156,8 +150,8 @@ class DbService {
     }
     const result = await this.client.query(
       `UPDATE products 
-       SET article = $1, name = $2, unit = $3, price = $4, confectionery = $5, 
-           cake_type = $6, category = $7, discount = $8, stock_quantity = $9, 
+       SET article = $1, name = $2, unit = $3, price = $4, brand = $5, 
+           bike_type = $6, category = $7, discount = $8, stock_quantity = $9, 
            description = $10, photo = $11, updated_at = CURRENT_TIMESTAMP
        WHERE id = $12
        RETURNING *`,
@@ -166,8 +160,8 @@ class DbService {
         productData.name,
         productData.unit,
         productData.price,
-        productData.confectionery,
-        productData.cakeType,
+        productData.brand,
+        productData.bikeType,
         productData.category,
         productData.discount,
         productData.stockQuantity,
@@ -340,9 +334,6 @@ class DbService {
     if (!orderId || isNaN(orderId)) {
       throw new Error('Некорректный ID заказа');
     }
-    // Удаляем позиции заказа
-    await this.client.query('DELETE FROM order_items WHERE order_id = $1', [orderId]);
-    // Удаляем заказ
     await this.client.query('DELETE FROM orders WHERE id = $1', [orderId]);
     return true;
   }

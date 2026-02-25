@@ -13,17 +13,17 @@ function ProductsList({ user, onLogout, onProductSaved }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [categories, setCategories] = useState([]);
-  const [cakeTypes, setCakeTypes] = useState([]);
-  const [confectioneries, setConfectioneries] = useState([]);
+  const [bikeTypes, setBikeTypes] = useState([]);
+  const [brands, setBrands] = useState([]);
   
   const [filters, setFilters] = useState({
     category: '',
-    cakeType: '',
-    confectionery: '',
-    supplier: '',
+    bikeType: '',
+    brand: '',
     minPrice: '',
     maxPrice: '',
-    search: ''
+    search: '',
+    discountRange: ''
   });
   
   const [sortBy, setSortBy] = useState('name');
@@ -41,10 +41,10 @@ function ProductsList({ user, onLogout, onProductSaved }) {
   }, [onProductSaved]);
 
   useEffect(() => {
-    if (user) {
+    if (user && (user.role === config.roles.manager || user.role === config.roles.admin)) {
       applyFiltersAndSort();
     } else {
-      // Для гостя просто показываем все товары без фильтров
+      // Для гостя и авторизованного клиента показываем товары без фильтров/сортировки/поиска
       setFilteredProducts(products);
     }
   }, [products, filters, sortBy, sortOrder, user]);
@@ -70,30 +70,30 @@ function ProductsList({ user, onLogout, onProductSaved }) {
           setFilteredProducts(productsResult.products || []);
         }
       } else {
-        const errorMsg = productsResult?.message || 'Ошибка получения товаров';
+        const errorMsg = productsResult?.message || config.ui.products.loadError;
         console.error('Ошибка получения товаров:', productsResult);
         setError(errorMsg);
         setProducts([]);
         setFilteredProducts([]);
       }
 
-      // Загружаем фильтры только для авторизованных пользователей
-      if (user) {
+      // Загружаем фильтры только для менеджера и администратора
+      if (user && (user.role === config.roles.manager || user.role === config.roles.admin)) {
         try {
-          const [categoriesResult, cakeTypesResult, confectioneriesResult] = await Promise.all([
+          const [categoriesResult, bikeTypesResult, brandsResult] = await Promise.all([
             window.api.getProductCategories(),
-            window.api.getCakeTypes(),
-            window.api.getConfectioneries()
+            window.api.getBikeTypes(),
+            window.api.getBrands()
           ]);
 
           if (categoriesResult && categoriesResult.success) {
             setCategories(categoriesResult.categories || []);
           }
-          if (cakeTypesResult && cakeTypesResult.success) {
-            setCakeTypes(cakeTypesResult.cakeTypes || []);
+          if (bikeTypesResult && bikeTypesResult.success) {
+            setBikeTypes(bikeTypesResult.bikeTypes || []);
           }
-          if (confectioneriesResult && confectioneriesResult.success) {
-            setConfectioneries(confectioneriesResult.confectioneries || []);
+          if (brandsResult && brandsResult.success) {
+            setBrands(brandsResult.brands || []);
           }
         } catch (filterError) {
           console.error('Ошибка загрузки фильтров:', filterError);
@@ -114,9 +114,8 @@ function ProductsList({ user, onLogout, onProductSaved }) {
     try {
       const filterParams = {
         category: filters.category || undefined,
-        cakeType: filters.cakeType || undefined,
-        confectionery: filters.confectionery || undefined,
-        supplier: filters.supplier || undefined,
+        bikeType: filters.bikeType || undefined,
+        brand: filters.brand || undefined,
         minPrice: filters.minPrice ? parseFloat(filters.minPrice) : undefined,
         maxPrice: filters.maxPrice ? parseFloat(filters.maxPrice) : undefined,
         search: filters.search || undefined,
@@ -126,7 +125,34 @@ function ProductsList({ user, onLogout, onProductSaved }) {
 
       const result = await window.api.getProducts(filterParams);
       if (result.success) {
-        setFilteredProducts(result.products);
+        let items = result.products || [];
+
+        // Фильтрация по диапазонам действующей скидки выполняется на стороне клиента,
+        // чтобы не усложнять SQL-запрос и оставить остальные фильтры/поиск на уровне БД
+        if (filters.discountRange) {
+          items = items.filter((product) => {
+            const discountValue =
+              typeof product.discount === 'string'
+                ? parseFloat(product.discount)
+                : Number(product.discount) || 0;
+
+            if (filters.discountRange === 'low') {
+              // 0–11,99%
+              return discountValue >= 0 && discountValue < 12;
+            }
+            if (filters.discountRange === 'medium') {
+              // 12–18,99%
+              return discountValue >= 12 && discountValue < 19;
+            }
+            if (filters.discountRange === 'high') {
+              // 19% и более
+              return discountValue >= 19;
+            }
+            return true;
+          });
+        }
+
+        setFilteredProducts(items);
       }
     } catch (error) {
       console.error('Ошибка применения фильтров:', error);
@@ -149,12 +175,12 @@ function ProductsList({ user, onLogout, onProductSaved }) {
   const clearFilters = () => {
     setFilters({
       category: '',
-      cakeType: '',
-      confectionery: '',
-      supplier: '',
+      bikeType: '',
+      brand: '',
       minPrice: '',
       maxPrice: '',
-      search: ''
+      search: '',
+      discountRange: ''
     });
     setSortBy('name');
     setSortOrder('ASC');
@@ -221,14 +247,20 @@ function ProductsList({ user, onLogout, onProductSaved }) {
             <h1 className="header-title">{config.ui.products.title}</h1>
           </div>
           <div className="header-right">
-            {user && (
+            {user ? (
               <div className="user-info">
                 <span className="user-name">{user.full_name}</span>
-                <button onClick={handleLogout} className="btn-logout">Выход</button>
+                <button onClick={handleLogout} className="btn-logout">
+                  {config.ui.common.logout}
+                </button>
               </div>
-            )}
-            {!user && (
-              <button onClick={() => navigate('/')} className="btn-logout">{config.ui.common.login}</button>
+            ) : (
+              <div className="user-info">
+                <span className="user-name">Гость</span>
+                <button onClick={() => navigate('/')} className="btn-logout">
+                  {config.ui.common.login}
+                </button>
+              </div>
             )}
           </div>
         </header>
@@ -246,10 +278,10 @@ function ProductsList({ user, onLogout, onProductSaved }) {
       <header className="products-header">
         <div className="header-left">
           <img src={logoImage} alt="Логотип" className="header-logo" />
-          <h1 className="header-title">Каталог товаров</h1>
+          <h1 className="header-title">{config.ui.products.title}</h1>
         </div>
         <div className="header-right">
-          {user && (
+          {user ? (
             <div className="user-info">
               <span className="user-name">{user.full_name}</span>
               {(user.role === config.roles.manager || user.role === config.roles.admin) && (
@@ -257,11 +289,17 @@ function ProductsList({ user, onLogout, onProductSaved }) {
                   {config.ui.orders.title}
                 </button>
               )}
-              <button onClick={handleLogout} className="btn-logout">{config.ui.common.logout}</button>
+              <button onClick={handleLogout} className="btn-logout">
+                {config.ui.common.logout}
+              </button>
             </div>
-          )}
-          {!user && (
-            <button onClick={() => navigate('/')} className="btn-logout">Вход</button>
+          ) : (
+            <div className="user-info">
+              <span className="user-name">Гость</span>
+              <button onClick={() => navigate('/')} className="btn-logout">
+                {config.ui.common.login}
+              </button>
+            </div>
           )}
         </div>
       </header>
@@ -275,7 +313,7 @@ function ProductsList({ user, onLogout, onProductSaved }) {
           </div>
         )}
 
-        {user && (user.role === config.roles.client || user.role === config.roles.manager || user.role === config.roles.admin) && (
+        {user && (user.role === config.roles.manager || user.role === config.roles.admin) && (
           <div className="filters-panel">
             <h2 className="filters-title">{config.ui.products.filtersTitle}</h2>
             
@@ -308,12 +346,12 @@ function ProductsList({ user, onLogout, onProductSaved }) {
               <div className="filter-group">
                 <label>{config.ui.products.cakeTypeLabel}</label>
                 <select
-                  value={filters.cakeType}
-                  onChange={(e) => handleFilterChange('cakeType', e.target.value)}
+                  value={filters.bikeType}
+                  onChange={(e) => handleFilterChange('bikeType', e.target.value)}
                   className="filter-select"
                 >
                   <option value="">{config.ui.products.allTypes}</option>
-                  {cakeTypes.map(type => (
+                  {bikeTypes.map(type => (
                     <option key={type} value={type}>{type}</option>
                   ))}
                 </select>
@@ -322,27 +360,13 @@ function ProductsList({ user, onLogout, onProductSaved }) {
               <div className="filter-group">
                 <label>{config.ui.products.confectioneryLabel}</label>
                 <select
-                  value={filters.confectionery}
-                  onChange={(e) => handleFilterChange('confectionery', e.target.value)}
+                  value={filters.brand}
+                  onChange={(e) => handleFilterChange('brand', e.target.value)}
                   className="filter-select"
                 >
                   <option value="">{config.ui.products.allConfectioneries}</option>
-                  {confectioneries.map(conf => (
-                    <option key={conf} value={conf}>{conf}</option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="filter-group">
-                <label>{config.ui.products.supplierLabel}</label>
-                <select
-                  value={filters.supplier}
-                  onChange={(e) => handleFilterChange('supplier', e.target.value)}
-                  className="filter-select"
-                >
-                  <option value="">{config.ui.products.allSuppliers}</option>
-                  {confectioneries.map(conf => (
-                    <option key={conf} value={conf}>{conf}</option>
+                  {brands.map(brand => (
+                    <option key={brand} value={brand}>{brand}</option>
                   ))}
                 </select>
               </div>
@@ -367,6 +391,20 @@ function ProductsList({ user, onLogout, onProductSaved }) {
                   placeholder="100000"
                   className="filter-input"
                 />
+              </div>
+
+              <div className="filter-group">
+                <label>{config.ui.products.discountRangeLabel}</label>
+                <select
+                  value={filters.discountRange}
+                  onChange={(e) => handleFilterChange('discountRange', e.target.value)}
+                  className="filter-select"
+                >
+                  <option value="">{config.ui.products.allDiscountRanges}</option>
+                  <option value="low">{config.ui.products.discountRangeLow}</option>
+                  <option value="medium">{config.ui.products.discountRangeMedium}</option>
+                  <option value="high">{config.ui.products.discountRangeHigh}</option>
+                </select>
               </div>
             </div>
 

@@ -4,6 +4,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { dbConfig } from '../../config/db.js';
+import { domainConfig } from '../../config/domain-config.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -93,7 +94,12 @@ async function importPickupPoints(csvPath) {
   const csvContent = fs.readFileSync(csvPath, 'utf-8');
   const lines = csvContent.split('\n').filter(line => line.trim());
 
-  for (const line of lines) {
+  // Пропускаем заголовок, если он есть
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (i === 0 && line.split(';')[0].trim() === 'Адрес') {
+      continue;
+    }
     const address = line.split(';')[0].trim();
     if (!address) continue;
 
@@ -104,7 +110,7 @@ async function importPickupPoints(csvPath) {
       [address]
     );
   }
-  console.log(`Импортировано пунктов выдачи: ${lines.length}`);
+  console.log(`Импортировано пунктов выдачи: ${Math.max(0, lines.length - 1)}`);
 }
 
 // Импорт товаров
@@ -112,37 +118,40 @@ async function importProducts(csvPath) {
   const csvContent = fs.readFileSync(csvPath, 'utf-8');
   const data = parseCSV(csvContent);
 
+  const productColumns = domainConfig.csvColumns.products;
+
   for (const row of data) {
-    const article = row['Артикул'];
-    const name = row['Наименование товара'];
-    const unit = row['Единица измерения'];
-    const price = parseFloat(row['Цена (руб.)'].replace(/\s/g, '')) || 0;
-    const confectionery = row['Кондитерская / Бренд'];
-    const cakeType = row['Тип торта'];
-    const category = row['Категория торта'];
-    const discount = parseInt(row['Действующая скидка (%)']) || 0;
-    const stockQuantity = parseInt(row['Кол-во на складе (шт.)']) || 0;
-    const description = row['Описание товара'] || '';
-    const photo = row['Фото'] || '';
+    const article = row[productColumns.article];
+    const name = row[productColumns.name];
+    const unit = row[productColumns.unit];
+    const price = parseFloat((row[productColumns.price] || '').replace(/\s/g, '')) || 0;
+    const supplier = row[productColumns.supplier];
+    const brand = row[productColumns.brand];
+    const bikeType = row[productColumns.bikeType] || row[productColumns.category];
+    const category = row[productColumns.category];
+    const discount = parseInt(row[productColumns.discount]) || 0;
+    const stockQuantity = parseInt(row[productColumns.stockQuantity]) || 0;
+    const description = row[productColumns.description] || '';
+    const photo = row[productColumns.photo] || '';
 
     if (!article || !name) continue;
 
     await client.query(
-      `INSERT INTO products (article, name, unit, price, confectionery, cake_type, category, discount, stock_quantity, description, photo)
+      `INSERT INTO products (article, name, unit, price, brand, bike_type, category, discount, stock_quantity, description, photo)
        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
        ON CONFLICT (article) DO UPDATE SET
          name = EXCLUDED.name,
          unit = EXCLUDED.unit,
          price = EXCLUDED.price,
-         confectionery = EXCLUDED.confectionery,
-         cake_type = EXCLUDED.cake_type,
+         brand = EXCLUDED.brand,
+         bike_type = EXCLUDED.bike_type,
          category = EXCLUDED.category,
          discount = EXCLUDED.discount,
          stock_quantity = EXCLUDED.stock_quantity,
          description = EXCLUDED.description,
          photo = EXCLUDED.photo,
          updated_at = CURRENT_TIMESTAMP`,
-      [article, name, unit, price, confectionery, cakeType, category, discount, stockQuantity, description, photo]
+      [article, name, unit, price, brand, bikeType, category, discount, stockQuantity, description, photo]
     );
   }
   console.log(`Импортировано товаров: ${data.length}`);
@@ -167,87 +176,125 @@ async function importOrders(csvPath) {
       continue;
     }
 
-    // Найти user_id по ФИО
-    const userResult = await client.query(
-      'SELECT id FROM users WHERE full_name = $1',
-      [fullName]
-    );
+    try {
+      // Начинаем транзакцию для одного заказа и его позиций
+      await client.query('BEGIN');
 
-    if (userResult.rows.length === 0) {
-      console.warn(`Пользователь не найден: ${fullName} для заказа ${orderNumber}`);
-      continue;
-    }
+      // Найти user_id по ФИО
+      const userResult = await client.query(
+        'SELECT id FROM users WHERE full_name = $1',
+        [fullName]
+      );
 
-    const userId = userResult.rows[0].id;
+      if (userResult.rows.length === 0) {
+        console.warn(`Пользователь не найден: ${fullName} для заказа ${orderNumber}`);
+        await client.query('ROLLBACK');
+        continue;
+      }
 
-    // Создать заказ
-    const orderResult = await client.query(
-      `INSERT INTO orders (order_number, order_date, delivery_date, pickup_point_id, user_id, code, status)
-       VALUES ($1, $2, $3, $4, $5, $6, $7)
-       ON CONFLICT (order_number) DO UPDATE SET
-         order_date = EXCLUDED.order_date,
-         delivery_date = EXCLUDED.delivery_date,
-         pickup_point_id = EXCLUDED.pickup_point_id,
-         user_id = EXCLUDED.user_id,
-         code = EXCLUDED.code,
-         status = EXCLUDED.status,
-         updated_at = CURRENT_TIMESTAMP
-       RETURNING id`,
-      [orderNumber, orderDate, deliveryDate, pickupPointId, userId, code, status]
-    );
+      const userId = userResult.rows[0].id;
 
-    const orderId = orderResult.rows[0].id;
+      // Создать или обновить заказ
+      const orderResult = await client.query(
+        `INSERT INTO orders (order_number, order_date, delivery_date, pickup_point_id, user_id, code, status)
+         VALUES ($1, $2, $3, $4, $5, $6, $7)
+         ON CONFLICT (order_number) DO UPDATE SET
+           order_date = EXCLUDED.order_date,
+           delivery_date = EXCLUDED.delivery_date,
+           pickup_point_id = EXCLUDED.pickup_point_id,
+           user_id = EXCLUDED.user_id,
+           code = EXCLUDED.code,
+           status = EXCLUDED.status,
+           updated_at = CURRENT_TIMESTAMP
+         RETURNING id`,
+        [orderNumber, orderDate, deliveryDate, pickupPointId, userId, code, status]
+      );
 
-    // Парсинг артикулов заказа (формат: "T001C1, 2, T002F4, 1")
-    const articlesStr = row['Артикул заказа'];
-    if (articlesStr) {
-      // Удаляем старые позиции заказа
-      await client.query('DELETE FROM order_items WHERE order_id = $1', [orderId]);
+      const orderId = orderResult.rows[0].id;
 
-      // Парсим артикулы и количества
-      // Формат: "T001C1, 2, T002F4, 1" - пары (артикул, количество)
-      const items = articlesStr.split(',').map(item => item.trim()).filter(item => item);
-      
-      for (let i = 0; i < items.length; i += 2) {
-        if (i + 1 >= items.length) {
-          console.warn(`Неполная пара артикул-количество для заказа ${orderNumber}: ${articlesStr}`);
-          break;
-        }
+      // Парсинг артикулов заказа (формат: "T001C1, 2, T002F4, 1")
+      const articlesStr = row['Артикул заказа'];
+      if (articlesStr) {
+        // Удаляем старые позиции заказа
+        await client.query('DELETE FROM order_items WHERE order_id = $1', [orderId]);
 
-        const article = items[i];
-        const quantity = parseInt(items[i + 1]) || 1;
+        // Парсим артикулы и количества
+        // Формат: "T001C1, 2, T002F4, 1" - пары (артикул, количество)
+        const items = articlesStr.split(',').map(item => item.trim()).filter(item => item);
+        
+        for (let i = 0; i < items.length; i += 2) {
+          if (i + 1 >= items.length) {
+            console.warn(`Неполная пара артикул-количество для заказа ${orderNumber}: ${articlesStr}`);
+            break;
+          }
 
-        if (!article) continue;
+          const article = items[i];
+          const quantity = parseInt(items[i + 1]) || 1;
 
-        // Найти product_id по артикулу
-        const productResult = await client.query(
-          'SELECT id FROM products WHERE article = $1',
-          [article]
-        );
+          if (!article) continue;
 
-        if (productResult.rows.length > 0) {
-          const productId = productResult.rows[0].id;
-          await client.query(
-            `INSERT INTO order_items (order_id, product_id, quantity)
-             VALUES ($1, $2, $3)
-             ON CONFLICT (order_id, product_id) DO UPDATE SET quantity = EXCLUDED.quantity`,
-            [orderId, productId, quantity]
+          // Найти product_id по артикулу
+          const productResult = await client.query(
+            'SELECT id FROM products WHERE article = $1',
+            [article]
           );
-        } else {
-          console.warn(`Товар с артикулом ${article} не найден для заказа ${orderNumber}`);
+
+          if (productResult.rows.length > 0) {
+            const productId = productResult.rows[0].id;
+            await client.query(
+              `INSERT INTO order_items (order_id, product_id, quantity)
+               VALUES ($1, $2, $3)
+               ON CONFLICT (order_id, product_id) DO UPDATE SET quantity = EXCLUDED.quantity`,
+              [orderId, productId, quantity]
+            );
+          } else {
+            console.warn(`Товар с артикулом ${article} не найден для заказа ${orderNumber}`);
+          }
         }
       }
+
+      await client.query('COMMIT');
+    } catch (error) {
+      await client.query('ROLLBACK');
+      console.error(`Ошибка при импорте заказа ${orderNumber}:`, error);
     }
   }
   console.log(`Импортировано заказов: ${data.length}`);
 }
 
-// Функция для парсинга даты (формат: M/D/YY)
+// Функция для парсинга даты (формат: DD.MM.YYYY)
 function parseDate(dateStr) {
   if (!dateStr) return null;
-  const [month, day, year] = dateStr.split('/');
-  const fullYear = 2000 + parseInt(year);
-  return `${fullYear}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
+  const parts = dateStr.split('.').map(p => p.trim());
+  if (parts.length !== 3) {
+    console.warn(`Некорректный формат даты: ${dateStr}`);
+    return null;
+  }
+  let [dayStr, monthStr, yearStr] = parts;
+  let day = parseInt(dayStr, 10);
+  let month = parseInt(monthStr, 10);
+  let year = parseInt(yearStr, 10);
+
+  if (!Number.isFinite(day) || !Number.isFinite(month) || !Number.isFinite(year)) {
+    console.warn(`Некорректные числа в дате: ${dateStr}`);
+    return null;
+  }
+
+  // Преобразуем двухзначный год к полному
+  if (year < 100) {
+    year = 2000 + year;
+  }
+
+  // Минимальная коррекция для некорректных дат, вроде 30.02.2023
+  if (month === 2 && day > 28) {
+    console.warn(`Коррекция некорректной даты ${dateStr} -> 28.02.${year}`);
+    day = 28;
+  }
+
+  const yyyy = year.toString().padStart(4, '0');
+  const mm = String(month).padStart(2, '0');
+  const dd = String(day).padStart(2, '0');
+  return `${yyyy}-${mm}-${dd}`;
 }
 
 // Главная функция импорта
@@ -256,14 +303,15 @@ async function importAll() {
     await client.connect();
     console.log('Подключение к базе данных установлено');
 
-    // Пути к CSV файлам (можно изменить через переменную окружения CSV_DIR)
-    const csvDir = process.env.CSV_DIR || 
-                   path.join(process.env.HOME || process.env.USERPROFILE || process.env.HOMEPATH || '', 'Downloads');
-    
-    const usersPath = path.join(csvDir, 'user.csv');
-    const pickupPointsPath = path.join(csvDir, 'punkt_vydachy_zakazov.csv');
-    const productsPath = path.join(csvDir, 'tovar.csv');
-    const ordersPath = path.join(csvDir, 'order.csv');
+    // Пути к CSV файлам (по умолчанию ./resources/import, можно изменить через переменную окружения CSV_DIR)
+    const defaultCsvDir = path.join(__dirname, '../../../resources/import');
+    const csvDir = process.env.CSV_DIR || defaultCsvDir;
+
+    const csvFiles = domainConfig.csvFiles;
+    const usersPath = path.join(csvDir, csvFiles.users);
+    const pickupPointsPath = path.join(csvDir, csvFiles.pickupPoints);
+    const productsPath = path.join(csvDir, csvFiles.products);
+    const ordersPath = path.join(csvDir, csvFiles.orders);
 
     // Проверяем существование файлов
     const files = [

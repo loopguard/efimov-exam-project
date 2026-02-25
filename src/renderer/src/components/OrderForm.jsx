@@ -4,7 +4,7 @@ import { showError, showInfo, showConfirm } from '../utils/dialog';
 import { domainConfig } from '../../../config/domain-config';
 import './OrderForm.css';
 
-function OrderForm({ user, onSave, onClose }) {
+function OrderForm({ user, onSave }) {
   const config = domainConfig;
   const navigate = useNavigate();
   const location = useLocation();
@@ -34,22 +34,7 @@ function OrderForm({ user, onSave, onClose }) {
       return;
     }
 
-    // Проверка на открытое окно редактирования
-    if (window.isOrderFormOpen) {
-      showError('Ошибка', 'Окно редактирования заказа уже открыто. Закройте его перед открытием нового.');
-      navigate('/orders');
-      return;
-    }
-
-    window.isOrderFormOpen = true;
     loadFormData();
-
-    return () => {
-      window.isOrderFormOpen = false;
-      if (onClose) {
-        onClose();
-      }
-    };
   }, [orderId, user]);
 
   const loadFormData = async () => {

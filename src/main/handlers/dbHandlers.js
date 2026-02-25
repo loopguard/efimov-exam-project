@@ -1,5 +1,16 @@
 import DbService from '../services/dbService.js';
 
+const createErrorResponse = (error, fallbackMessage, extra = {}) => {
+  const errorCode = error && error.code ? error.code : 'UNKNOWN_ERROR';
+  const message = error && error.message ? error.message : fallbackMessage;
+  return {
+    success: false,
+    errorCode,
+    message,
+    ...extra
+  };
+};
+
 export function setupDbHandlers(ipcMain, dbService, imageService) {
   ipcMain.handle('db:auth', async (event, login, password) => {
     try {
@@ -20,7 +31,7 @@ export function setupDbHandlers(ipcMain, dbService, imageService) {
       return { success: true, products };
     } catch (error) {
       console.error('Ошибка получения товаров:', error);
-      return { success: false, message: 'Ошибка при получении товаров', products: [] };
+      return createErrorResponse(error, 'Ошибка при получении товаров', { products: [] });
     }
   });
 
@@ -30,27 +41,27 @@ export function setupDbHandlers(ipcMain, dbService, imageService) {
       return { success: true, categories };
     } catch (error) {
       console.error('Ошибка получения категорий:', error);
-      return { success: false, categories: [] };
+      return createErrorResponse(error, 'Ошибка при получении категорий', { categories: [] });
     }
   });
 
-  ipcMain.handle('db:getCakeTypes', async () => {
+  ipcMain.handle('db:getBikeTypes', async () => {
     try {
-      const cakeTypes = await dbService.getCakeTypes();
-      return { success: true, cakeTypes };
+      const bikeTypes = await dbService.getBikeTypes();
+      return { success: true, bikeTypes };
     } catch (error) {
-      console.error('Ошибка получения типов тортов:', error);
-      return { success: false, cakeTypes: [] };
+      console.error('Ошибка получения типов велосипедов:', error);
+      return createErrorResponse(error, 'Ошибка при получении типов велосипедов', { bikeTypes: [] });
     }
   });
 
-  ipcMain.handle('db:getConfectioneries', async () => {
+  ipcMain.handle('db:getBrands', async () => {
     try {
-      const confectioneries = await dbService.getConfectioneries();
-      return { success: true, confectioneries };
+      const brands = await dbService.getBrands();
+      return { success: true, brands };
     } catch (error) {
-      console.error('Ошибка получения кондитерских:', error);
-      return { success: false, confectioneries: [] };
+      console.error('Ошибка получения брендов:', error);
+      return createErrorResponse(error, 'Ошибка при получении брендов', { brands: [] });
     }
   });
 
@@ -63,7 +74,7 @@ export function setupDbHandlers(ipcMain, dbService, imageService) {
       return { success: false, message: 'Товар не найден' };
     } catch (error) {
       console.error('Ошибка получения товара:', error);
-      return { success: false, message: 'Ошибка при получении товара' };
+      return createErrorResponse(error, 'Ошибка при получении товара');
     }
   });
 
@@ -73,7 +84,7 @@ export function setupDbHandlers(ipcMain, dbService, imageService) {
       return { success: true, nextId };
     } catch (error) {
       console.error('Ошибка получения следующего ID:', error);
-      return { success: false, nextId: 1 };
+      return createErrorResponse(error, 'Ошибка при получении следующего ID', { nextId: 1 });
     }
   });
 
@@ -83,7 +94,11 @@ export function setupDbHandlers(ipcMain, dbService, imageService) {
       return { success: true, inOrders };
     } catch (error) {
       console.error('Ошибка проверки товара в заказах:', error);
-      return { success: false, inOrders: true }; // Безопаснее считать, что товар используется
+      return createErrorResponse(
+        error,
+        'Ошибка при проверке товара в заказах',
+        { inOrders: true } // Безопаснее считать, что товар используется
+      );
     }
   });
 
@@ -94,9 +109,13 @@ export function setupDbHandlers(ipcMain, dbService, imageService) {
     } catch (error) {
       console.error('Ошибка добавления товара:', error);
       if (error.code === '23505') { // Unique violation
-        return { success: false, message: 'Товар с таким артикулом уже существует' };
+        return {
+          success: false,
+          errorCode: 'UNIQUE_VIOLATION',
+          message: 'Товар с таким артикулом уже существует'
+        };
       }
-      return { success: false, message: 'Ошибка при добавлении товара' };
+      return createErrorResponse(error, 'Ошибка при добавлении товара');
     }
   });
 
@@ -110,9 +129,13 @@ export function setupDbHandlers(ipcMain, dbService, imageService) {
     } catch (error) {
       console.error('Ошибка обновления товара:', error);
       if (error.code === '23505') {
-        return { success: false, message: 'Товар с таким артикулом уже существует' };
+        return {
+          success: false,
+          errorCode: 'UNIQUE_VIOLATION',
+          message: 'Товар с таким артикулом уже существует'
+        };
       }
-      return { success: false, message: 'Ошибка при обновлении товара' };
+      return createErrorResponse(error, 'Ошибка при обновлении товара');
     }
   });
 
@@ -129,9 +152,13 @@ export function setupDbHandlers(ipcMain, dbService, imageService) {
     } catch (error) {
       console.error('Ошибка удаления товара:', error);
       if (error.message.includes('Невозможно удалить товар')) {
-        return { success: false, message: error.message };
+        return {
+          success: false,
+          errorCode: 'PRODUCT_IN_ORDER',
+          message: error.message
+        };
       }
-      return { success: false, message: 'Ошибка при удалении товара' };
+      return createErrorResponse(error, 'Ошибка при удалении товара');
     }
   });
 
@@ -141,7 +168,7 @@ export function setupDbHandlers(ipcMain, dbService, imageService) {
       return { success: true, orders };
     } catch (error) {
       console.error('Ошибка получения заказов:', error);
-      return { success: false, message: 'Ошибка при получении заказов', orders: [] };
+      return createErrorResponse(error, 'Ошибка при получении заказов', { orders: [] });
     }
   });
 
@@ -154,7 +181,7 @@ export function setupDbHandlers(ipcMain, dbService, imageService) {
       return { success: false, message: 'Заказ не найден' };
     } catch (error) {
       console.error('Ошибка получения заказа:', error);
-      return { success: false, message: 'Ошибка при получении заказа' };
+      return createErrorResponse(error, 'Ошибка при получении заказа');
     }
   });
 
@@ -164,7 +191,7 @@ export function setupDbHandlers(ipcMain, dbService, imageService) {
       return { success: true, nextNumber };
     } catch (error) {
       console.error('Ошибка получения следующего номера заказа:', error);
-      return { success: false, nextNumber: 1 };
+      return createErrorResponse(error, 'Ошибка при получении следующего номера заказа', { nextNumber: 1 });
     }
   });
 
@@ -174,7 +201,7 @@ export function setupDbHandlers(ipcMain, dbService, imageService) {
       return { success: true, pickupPoints };
     } catch (error) {
       console.error('Ошибка получения пунктов выдачи:', error);
-      return { success: false, pickupPoints: [] };
+      return createErrorResponse(error, 'Ошибка при получении пунктов выдачи', { pickupPoints: [] });
     }
   });
 
@@ -184,7 +211,7 @@ export function setupDbHandlers(ipcMain, dbService, imageService) {
       return { success: true, statuses };
     } catch (error) {
       console.error('Ошибка получения статусов заказов:', error);
-      return { success: false, statuses: [] };
+      return createErrorResponse(error, 'Ошибка при получении статусов заказов', { statuses: [] });
     }
   });
 
@@ -194,7 +221,7 @@ export function setupDbHandlers(ipcMain, dbService, imageService) {
       return { success: true, order };
     } catch (error) {
       console.error('Ошибка добавления заказа:', error);
-      return { success: false, message: error.message || 'Ошибка при добавлении заказа' };
+      return createErrorResponse(error, 'Ошибка при добавлении заказа');
     }
   });
 
@@ -207,7 +234,7 @@ export function setupDbHandlers(ipcMain, dbService, imageService) {
       return { success: false, message: 'Заказ не найден' };
     } catch (error) {
       console.error('Ошибка обновления заказа:', error);
-      return { success: false, message: error.message || 'Ошибка при обновлении заказа' };
+      return createErrorResponse(error, 'Ошибка при обновлении заказа');
     }
   });
 
@@ -217,7 +244,7 @@ export function setupDbHandlers(ipcMain, dbService, imageService) {
       return { success: true };
     } catch (error) {
       console.error('Ошибка удаления заказа:', error);
-      return { success: false, message: error.message || 'Ошибка при удалении заказа' };
+      return createErrorResponse(error, 'Ошибка при удалении заказа');
     }
   });
 
@@ -227,7 +254,7 @@ export function setupDbHandlers(ipcMain, dbService, imageService) {
       return { success: true, items };
     } catch (error) {
       console.error('Ошибка получения позиций заказа:', error);
-      return { success: false, items: [] };
+      return createErrorResponse(error, 'Ошибка при получении позиций заказа', { items: [] });
     }
   });
 }

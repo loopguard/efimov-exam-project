@@ -1,78 +1,46 @@
-[![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/cUB2fzGL)
-# electron-demo-2025
-
-Задание находится в архиве `test-demo_2026-cakes-docs.zip`
-
-Прикрепите гифку или скриншот работающего приложения.
-
-На всякий случай ссылка на сам шаблон: https://github.com/sseezov/demo-2025-electron-template
-
-An Electron application with React
-
-## Быстрый старт
-
 ### Установка и настройка
 
-1. **Установка зависимостей:**
+1. **Установка зависимостей, инициализация базы данных и импорт данных:**
    ```bash
-   make install
-   # или
-   npm install
-   ```
-
-2. **Инициализация базы данных и импорт данных:**
-   ```bash
+   "запустить локальный postgreSQL с дефолтными настройками"
+   
    make setup
-   # или по отдельности:
-   make db-init    # Создание схемы БД
-   make db-import  # Импорт данных из CSV
    ```
 
-3. **Запуск приложения:**
+2. **Запуск приложения:**
    ```bash
    make dev
-   # или
-   npm run dev
    ```
 
 ## База данных
 
 ### Конфигурация
-Конфигурация БД находится в `src/config/db.js` и может быть настроена через переменные окружения:
-- `DB_USER` (по умолчанию: `postgres`)
-- `DB_PASSWORD` (по умолчанию: `postgres`)
-- `DB_HOST` (по умолчанию: `localhost`)
-- `DB_PORT` (по умолчанию: `5432`)
-- `DB_NAME` (по умолчанию: `demo_2025`)
+Конфигурация БД находится в [db.js](src/config/db.js) и может быть настроена через переменные окружения или прям в файле.
 
-### Установка базы данных
+Дефолтная конфигурация:
+- `DB_USER: postgres`
+- `DB_PASSWORD: postgres`
+- `DB_HOST: localhost`
+- `DB_PORT: 5432`
+- `DB_NAME: exam_project`
 
-#### Через Make команды (рекомендуется):
+### Данные
+Сырые данные лежат в директории [import](resources/import). 
 
-```bash
-make db-init    # Создание базы данных и схемы
-make db-import  # Импорт данных из CSV
-```
+Маппинг на модели данных определяется конфигом [domain-config.js](src/config/domain-config.js). 
 
-#### Через npm скрипты:
+### Документация
 
-```bash
-npm run db:init    # Создание базы данных и схемы
-npm run db:import  # Импорт данных из CSV
-npm run db:setup   # Оба шага сразу
-```
+### Схема работы приложения
+Диаграммы лежат в директории [sequence_diagram](docs/sequence_diagram) и рабиты по ролям(plantuml продублирован png рядом):
+- Администратор [app-sequence-admin.puml](docs/sequence_diagram/app-sequence-admin.puml)
+- Менеджер [app-sequence-manager.puml](docs/sequence_diagram/app-sequence-manager.puml)
+- Авторизованный клиент [app-sequence-client.puml](docs/sequence_diagram/app-sequence-client.puml)
+- Гость [app-sequence-guest.puml](docs/sequence_diagram/app-sequence-guest.puml)
 
-#### Вручную:
+### Скриншоты работы приложения
+Скриншоты работы приложения находятся в [app_screenshots](docs/app_screenshots) с названием логический_элемент_роль.
 
-1. **Создание схемы БД:**
-   ```bash
-   psql -U postgres -d demo_2025 -f src/main/database/schema.sql
-   ```
-
-2. **Импорт данных из CSV:**
-   ```bash
-   node src/main/database/import-data.js
-   ```
-
-### ER Диаграмма
-ER диаграмма в формате PlantUML: `docs/er-diagram.puml`
+### ER диаграмма
+[er-diagram.puml](docs/er-diagram.puml)
+![er-diagram.png](docs/er-diagram.png)

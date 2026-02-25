@@ -6,7 +6,7 @@ import { showError, showInfo, showConfirm } from '../utils/dialog';
 import { domainConfig } from '../../../config/domain-config';
 import './ProductForm.css';
 
-function ProductForm({ user, onSave, onClose }) {
+function ProductForm({ user, onSave }) {
   const config = domainConfig;
   const navigate = useNavigate();
   const location = useLocation();
@@ -16,8 +16,8 @@ function ProductForm({ user, onSave, onClose }) {
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [categories, setCategories] = useState([]);
-  const [confectioneries, setConfectioneries] = useState([]);
-  const [cakeTypes, setCakeTypes] = useState([]);
+  const [brands, setBrands] = useState([]);
+  const [bikeTypes, setBikeTypes] = useState([]);
   const [nextId, setNextId] = useState(null);
 
   const [formData, setFormData] = useState({
@@ -26,9 +26,8 @@ function ProductForm({ user, onSave, onClose }) {
     name: '',
     category: '',
     description: '',
-    confectionery: '',
-    cakeType: '',
-    supplier: '',
+    brand: '',
+    bikeType: '',
     price: '',
     unit: '',
     stockQuantity: '',
@@ -46,42 +45,27 @@ function ProductForm({ user, onSave, onClose }) {
       return;
     }
 
-    // Проверка на открытое окно редактирования
-    if (window.isProductFormOpen) {
-      showError('Ошибка', 'Окно редактирования товара уже открыто. Закройте его перед открытием нового.');
-      navigate('/products');
-      return;
-    }
-
-    window.isProductFormOpen = true;
     loadFormData();
-
-    return () => {
-      window.isProductFormOpen = false;
-      if (onClose) {
-        onClose();
-      }
-    };
   }, [productId, user]);
 
   const loadFormData = async () => {
     setLoading(true);
     try {
-      // Загружаем категории, кондитерские и типы тортов
-      const [categoriesResult, confectioneriesResult, cakeTypesResult] = await Promise.all([
+      // Загружаем категории, бренды и типы велосипедов
+      const [categoriesResult, brandsResult, bikeTypesResult] = await Promise.all([
         window.api.getProductCategories(),
-        window.api.getConfectioneries(),
-        window.api.getCakeTypes()
+        window.api.getBrands(),
+        window.api.getBikeTypes()
       ]);
 
       if (categoriesResult.success) {
         setCategories(categoriesResult.categories);
       }
-      if (confectioneriesResult.success) {
-        setConfectioneries(confectioneriesResult.confectioneries);
+      if (brandsResult.success) {
+        setBrands(brandsResult.brands);
       }
-      if (cakeTypesResult.success) {
-        setCakeTypes(cakeTypesResult.cakeTypes);
+      if (bikeTypesResult.success) {
+        setBikeTypes(bikeTypesResult.bikeTypes);
       }
 
       if (isEditMode) {
@@ -95,9 +79,8 @@ function ProductForm({ user, onSave, onClose }) {
             name: product.name,
             category: product.category,
             description: product.description || '',
-            confectionery: product.confectionery,
-            cakeType: product.cake_type || '',
-            supplier: product.confectionery, // Поставщик = кондитерская
+            brand: product.brand,
+            bikeType: product.bike_type || '',
             price: product.price.toString(),
             unit: product.unit,
             stockQuantity: product.stock_quantity.toString(),
@@ -157,12 +140,8 @@ function ProductForm({ user, onSave, onClose }) {
       newErrors.category = 'Категория обязательна для выбора';
     }
 
-    if (!formData.confectionery) {
-      newErrors.confectionery = 'Производитель обязателен для выбора';
-    }
-
-    if (!formData.supplier) {
-      newErrors.supplier = 'Поставщик обязателен для заполнения';
+    if (!formData.brand) {
+      newErrors.brand = 'Бренд обязателен для выбора';
     }
 
     const price = parseFloat(formData.price);
@@ -283,8 +262,8 @@ function ProductForm({ user, onSave, onClose }) {
         name: formData.name.trim(),
         category: formData.category,
         description: formData.description.trim(),
-        confectionery: formData.confectionery,
-        cakeType: formData.cakeType || '',
+        brand: formData.brand,
+        bikeType: formData.bikeType || '',
         price: parseFloat(formData.price),
         unit: formData.unit.trim(),
         stockQuantity: parseInt(formData.stockQuantity),
@@ -410,15 +389,15 @@ function ProductForm({ user, onSave, onClose }) {
             </div>
 
             <div className="form-group">
-              <label htmlFor="cakeType">{config.ui.productForm.cakeTypeLabel}</label>
+              <label htmlFor="bikeType">{config.ui.productForm.cakeTypeLabel}</label>
               <select
-                id="cakeType"
-                value={formData.cakeType}
-                onChange={(e) => handleInputChange('cakeType', e.target.value)}
+                id="bikeType"
+                value={formData.bikeType}
+                onChange={(e) => handleInputChange('bikeType', e.target.value)}
                 className="form-select"
               >
-                <option value="">Выберите тип торта</option>
-                {cakeTypes.map(type => (
+                <option value="">{config.ui.productForm.selectCakeType}</option>
+                {bikeTypes.map(type => (
                   <option key={type} value={type}>{type}</option>
                 ))}
               </select>
@@ -450,36 +429,20 @@ function ProductForm({ user, onSave, onClose }) {
           <h2 className="section-title">Характеристики и цены</h2>
           <div className="form-row">
             <div className="form-group">
-              <label htmlFor="confectionery">{config.ui.productForm.manufacturerLabel} <span className="required">{config.ui.common.required}</span>:</label>
+              <label htmlFor="brand">{config.ui.productForm.manufacturerLabel} <span className="required">{config.ui.common.required}</span>:</label>
               <select
-                id="confectionery"
-                value={formData.confectionery}
-                onChange={(e) => {
-                  handleInputChange('confectionery', e.target.value);
-                  handleInputChange('supplier', e.target.value);
-                }}
-                className={`form-select ${errors.confectionery ? 'error' : ''}`}
+                id="brand"
+                value={formData.brand}
+                onChange={(e) => handleInputChange('brand', e.target.value)}
+                className={`form-select ${errors.brand ? 'error' : ''}`}
                 required
               >
-                <option value="">Выберите производителя</option>
-                {confectioneries.map(conf => (
-                  <option key={conf} value={conf}>{conf}</option>
+                <option value="">{config.ui.productForm.selectManufacturer}</option>
+                {brands.map(brand => (
+                  <option key={brand} value={brand}>{brand}</option>
                 ))}
               </select>
-              {errors.confectionery && <span className="error-text">{errors.confectionery}</span>}
-            </div>
-
-            <div className="form-group">
-              <label htmlFor="supplier">Поставщик <span className="required">*</span>:</label>
-              <input
-                type="text"
-                id="supplier"
-                value={formData.supplier}
-                onChange={(e) => handleInputChange('supplier', e.target.value)}
-                className={`form-input ${errors.supplier ? 'error' : ''}`}
-                required
-              />
-              {errors.supplier && <span className="error-text">{errors.supplier}</span>}
+              {errors.brand && <span className="error-text">{errors.brand}</span>}
             </div>
           </div>
 

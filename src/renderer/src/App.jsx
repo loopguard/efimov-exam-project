@@ -6,10 +6,6 @@ import ProductForm from './components/ProductForm';
 import OrdersList from './components/OrdersList';
 import OrderForm from './components/OrderForm';
 
-// Глобальные переменные для отслеживания открытых окон редактирования
-let isProductFormOpen = false;
-let isOrderFormOpen = false;
-
 function App() {
   const [user, setUser] = useState(null);
   const [refreshTrigger, setRefreshTrigger] = useState(0);
@@ -24,12 +20,10 @@ function App() {
   };
 
   const handleProductSaved = () => {
-    isProductFormOpen = false;
     setRefreshTrigger(prev => prev + 1);
   };
 
   const handleOrderSaved = () => {
-    isOrderFormOpen = false;
     setOrderRefreshTrigger(prev => prev + 1);
   };
 
@@ -56,13 +50,7 @@ function App() {
         element={
           <ProductForm
             user={user}
-            onSave={() => {
-              isProductFormOpen = false;
-              handleProductSaved();
-            }}
-            onClose={() => {
-              isProductFormOpen = false;
-            }}
+            onSave={handleProductSaved}
           />
         }
       />
@@ -81,13 +69,7 @@ function App() {
         element={
           <OrderForm
             user={user}
-            onSave={() => {
-              isOrderFormOpen = false;
-              handleOrderSaved();
-            }}
-            onClose={() => {
-              isOrderFormOpen = false;
-            }}
+            onSave={handleOrderSaved}
           />
         }
       />

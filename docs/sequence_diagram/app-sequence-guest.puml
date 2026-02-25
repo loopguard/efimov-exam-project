@@ -1,0 +1,31 @@
+@startuml GuestFlow
+title Последовательность действий: Гость
+
+actor "Гость" as Guest
+participant "Окно входа" as Login
+participant "Каталог товаров" as Catalog
+database "База данных\n(PostgreSQL)" as DB
+
+Guest -> Login : Открыть приложение
+activate Login
+Login -> Guest : Показ формы авторизации\n+ кнопка \"Просмотр как гость\"
+
+Guest -> Login : Нажать \"Просмотр как гость\"
+Login -> Catalog : navigate('/products')
+deactivate Login
+
+activate Catalog
+Catalog -> DB : getProducts({})\n(запрос списка товаров)
+DB --> Catalog : Список товаров
+
+Catalog -> Catalog : Подготовка карточек товаров\n(фото/заглушка,\nскидка, оформление строк)
+
+Catalog -> Guest : Показ каталога\n(только список товаров,\nбез фильтров и поиска,\nбез перехода к заказам)
+
+Guest -> Catalog : Просмотр карточек товаров\n(скролл, выбор товара глазами)
+... При необходимости ...
+Guest -> Catalog : Вернуться на экран входа\n(кнопка \"Вход\" в шапке)
+Catalog -> Login : navigate('/')
+deactivate Catalog
+
+@enduml

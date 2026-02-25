@@ -103,7 +103,7 @@ function ProductCard({ product, user, onEdit, onDelete }) {
           </div>
           <div className="detail-row">
             <span className="detail-label">{config.ui.products.manufacturerLabel}</span>
-            <span className="detail-value">{product.confectionery}</span>
+            <span className="detail-value">{product.brand}</span>
           </div>
           <div className="detail-row">
             <span className="detail-label">{config.ui.products.priceLabel}</span>
