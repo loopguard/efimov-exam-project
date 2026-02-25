@@ -1,0 +1,89 @@
+@startuml ER_Diagram_Сладкий_рай
+
+!define TABLE(name,desc) class name as "desc" << (T,#FFAAAA) >>
+!define PRIMARY_KEY(x) <b><color:red>x</color></b>
+!define FOREIGN_KEY(x) <color:blue>x</color>
+
+title ER Диаграмма базы данных "Сладкий рай"
+
+TABLE(users, "Пользователи") {
+  PRIMARY_KEY(id) : INTEGER
+  role : VARCHAR(50)
+  full_name : VARCHAR(255)
+  login : VARCHAR(255) <<unique>>
+  password : VARCHAR(255)
+  created_at : TIMESTAMP
+}
+
+TABLE(pickup_points, "Пункты выдачи") {
+  PRIMARY_KEY(id) : INTEGER
+  address : TEXT <<unique>>
+  created_at : TIMESTAMP
+}
+
+TABLE(products, "Товары (торты)") {
+  PRIMARY_KEY(id) : INTEGER
+  article : VARCHAR(50) <<unique>>
+  name : VARCHAR(255)
+  unit : VARCHAR(50)
+  price : DECIMAL(10,2)
+  confectionery : VARCHAR(255)
+  cake_type : VARCHAR(255)
+  category : VARCHAR(255)
+  discount : INTEGER
+  stock_quantity : INTEGER
+  description : TEXT
+  photo : VARCHAR(255)
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+}
+
+TABLE(orders, "Заказы") {
+  PRIMARY_KEY(id) : INTEGER
+  order_number : INTEGER <<unique>>
+  order_date : DATE
+  delivery_date : DATE
+  FOREIGN_KEY(pickup_point_id) : INTEGER
+  FOREIGN_KEY(user_id) : INTEGER
+  code : VARCHAR(10)
+  status : VARCHAR(50)
+  created_at : TIMESTAMP
+  updated_at : TIMESTAMP
+}
+
+TABLE(order_items, "Позиции заказа") {
+  PRIMARY_KEY(id) : INTEGER
+  FOREIGN_KEY(order_id) : INTEGER
+  FOREIGN_KEY(product_id) : INTEGER
+  quantity : INTEGER
+  created_at : TIMESTAMP
+}
+
+' Связи
+users ||--o{ orders : "один ко многим"
+pickup_points ||--o{ orders : "один ко многим"
+orders ||--o{ order_items : "один ко многим"
+products ||--o{ order_items : "один ко многим"
+
+note right of users
+  Роли:
+  - Администратор
+  - Менеджер
+  - Авторизированный клиент
+end note
+
+note right of orders
+  Статусы:
+  - Новый
+  - В обработке
+  - Завершен
+  - Отменен
+end note
+
+note right of order_items
+  Связь многие-ко-многим
+  между заказами и товарами
+end note
+
+@enduml
+

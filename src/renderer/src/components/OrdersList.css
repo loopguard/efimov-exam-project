@@ -1,0 +1,298 @@
+.orders-container {
+  width: 100%;
+  min-height: 100vh;
+  background-color: white;
+  font-family: 'Times New Roman', serif;
+}
+
+.orders-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px;
+  background-color: #FC34C8;
+  border-bottom: 2px solid #000;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.header-logo {
+  width: 60px;
+  height: auto;
+  object-fit: contain;
+}
+
+.header-title {
+  font-size: 24px;
+  font-weight: bold;
+  color: white;
+  margin: 0;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.user-name {
+  font-size: 16px;
+  font-weight: bold;
+  color: white;
+}
+
+.btn-nav,
+.btn-logout {
+  padding: 8px 16px;
+  background-color: #31EBFF;
+  color: #000;
+  border: none;
+  border-radius: 4px;
+  font-size: 14px;
+  font-weight: bold;
+  font-family: 'Times New Roman', serif;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.btn-nav:hover,
+.btn-logout:hover {
+  background-color: #1dd5e6;
+}
+
+.orders-content {
+  padding: 20px;
+}
+
+.admin-actions {
+  margin-bottom: 20px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.btn-add-order {
+  padding: 10px 20px;
+  background-color: #31EBFF;
+  color: #000;
+  border: none;
+  border-radius: 4px;
+  font-size: 16px;
+  font-weight: bold;
+  font-family: 'Times New Roman', serif;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.btn-add-order:hover {
+  background-color: #1dd5e6;
+}
+
+.filters-panel {
+  background-color: white;
+  border: 2px solid #FC34C8;
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.filters-title {
+  font-size: 18px;
+  font-weight: bold;
+  margin-bottom: 15px;
+  color: #000;
+}
+
+.filters-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+  margin-bottom: 15px;
+}
+
+.filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.filter-group label {
+  font-size: 14px;
+  font-weight: bold;
+  color: #000;
+}
+
+.filter-input,
+.filter-select {
+  padding: 6px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 14px;
+  font-family: 'Times New Roman', serif;
+}
+
+.filter-input:focus,
+.filter-select:focus {
+  outline: none;
+  border-color: #31EBFF;
+  box-shadow: 0 0 5px rgba(49, 235, 255, 0.3);
+}
+
+.sort-panel {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.sort-panel label {
+  font-size: 14px;
+  font-weight: bold;
+  color: #000;
+}
+
+.sort-btn {
+  padding: 6px 12px;
+  background-color: white;
+  color: #000;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 14px;
+  font-family: 'Times New Roman', serif;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.sort-btn:hover {
+  background-color: #f0f0f0;
+}
+
+.sort-btn.active {
+  background-color: #31EBFF;
+  border-color: #31EBFF;
+  font-weight: bold;
+}
+
+.btn-clear {
+  padding: 6px 12px;
+  background-color: #FC34C8;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  font-size: 14px;
+  font-family: 'Times New Roman', serif;
+  cursor: pointer;
+  transition: background-color 0.3s;
+}
+
+.btn-clear:hover {
+  background-color: #e02ba8;
+}
+
+.orders-list {
+  background-color: white;
+  border: 2px solid #FC34C8;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.orders-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.orders-table thead {
+  background-color: #FC34C8;
+  color: white;
+}
+
+.orders-table th {
+  padding: 12px;
+  text-align: left;
+  font-weight: bold;
+  font-size: 14px;
+  border-bottom: 2px solid #000;
+}
+
+.orders-table td {
+  padding: 12px;
+  border-bottom: 1px solid #ccc;
+  font-size: 14px;
+}
+
+.order-row:hover {
+  background-color: #f9f9f9;
+}
+
+.order-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.btn-edit,
+.btn-delete {
+  padding: 6px 10px;
+  border: none;
+  border-radius: 4px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.3s;
+  background-color: transparent;
+}
+
+.btn-edit:hover {
+  background-color: #31EBFF;
+  transform: scale(1.1);
+}
+
+.btn-delete:hover {
+  background-color: #ff4444;
+  transform: scale(1.1);
+}
+
+.status-badge {
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: bold;
+  display: inline-block;
+}
+
+.status-новый {
+  background-color: #31EBFF;
+  color: #000;
+}
+
+.status-в-обработке {
+  background-color: #FFA500;
+  color: #000;
+}
+
+.status-завершен {
+  background-color: #2E8B57;
+  color: white;
+}
+
+.status-отменен {
+  background-color: #ff4444;
+  color: white;
+}
+
+.loading,
+.no-orders {
+  text-align: center;
+  padding: 40px;
+  font-size: 18px;
+  color: #000;
+}
+
