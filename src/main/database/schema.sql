@@ -1,7 +1,3 @@
--- База данных для ООО «ВелосипедДрайв» (магазин велосипедов)
--- Схема в 3 нормальной форме с обеспечением ссылочной целостности
-
--- Удаление существующих таблиц (если есть)
 DROP TABLE IF EXISTS order_items CASCADE;
 DROP TABLE IF EXISTS orders CASCADE;
 DROP TABLE IF EXISTS products CASCADE;
@@ -70,32 +66,3 @@ CREATE TABLE order_items (
     FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE RESTRICT,
     UNIQUE(order_id, product_id)
 );
-
--- Создание индексов для улучшения производительности
-CREATE INDEX idx_users_login ON users(login);
-CREATE INDEX idx_users_role ON users(role);
-CREATE INDEX idx_products_article ON products(article);
-CREATE INDEX idx_products_category ON products(category);
-CREATE INDEX idx_products_bike_type ON products(bike_type);
-CREATE INDEX idx_products_brand ON products(brand);
-CREATE INDEX idx_orders_order_number ON orders(order_number);
-CREATE INDEX idx_orders_user_id ON orders(user_id);
-CREATE INDEX idx_orders_status ON orders(status);
-CREATE INDEX idx_orders_order_date ON orders(order_date);
-CREATE INDEX idx_order_items_order_id ON order_items(order_id);
-CREATE INDEX idx_order_items_product_id ON order_items(product_id);
-
--- Комментарии к таблицам
-COMMENT ON TABLE users IS 'Таблица пользователей системы (администраторы, менеджеры, клиенты)';
-COMMENT ON TABLE pickup_points IS 'Таблица пунктов выдачи заказов';
-COMMENT ON TABLE products IS 'Таблица товаров (велосипедов)';
-COMMENT ON TABLE orders IS 'Таблица заказов';
-COMMENT ON TABLE order_items IS 'Таблица позиций заказа (связь заказов и товаров)';
-
--- Комментарии к колонкам
-COMMENT ON COLUMN users.role IS 'Роль пользователя: Администратор, Менеджер, Авторизированный клиент';
-COMMENT ON COLUMN products.article IS 'Артикул товара (уникальный)';
-COMMENT ON COLUMN products.discount IS 'Скидка в процентах (0-100)';
-COMMENT ON COLUMN orders.status IS 'Статус заказа: Новый, В обработке, Завершен, Отменен';
-COMMENT ON COLUMN order_items.quantity IS 'Количество товара в заказе';
-

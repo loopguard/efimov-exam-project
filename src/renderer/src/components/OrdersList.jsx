@@ -1,9 +1,9 @@
-import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router';
-import logoImage from '@resources/images/Icon.JPG';
-import { showError, showConfirm, showInfo } from '../utils/dialog';
-import { domainConfig } from '../../../config/domain-config';
-import './OrdersList.css';
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router";
+import logoImage from "@resources/images/Icon.JPG";
+import { showError, showConfirm, showInfo } from "../utils/dialog";
+import { domainConfig } from "../../../config/domain-config";
+import "./OrdersList.css";
 
 function OrdersList({ user, onLogout, onOrderSaved }) {
   const config = domainConfig;
@@ -11,14 +11,14 @@ function OrdersList({ user, onLogout, onOrderSaved }) {
   const [filteredOrders, setFilteredOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [statuses, setStatuses] = useState([]);
-  
+
   const [filters, setFilters] = useState({
-    status: '',
-    search: ''
+    status: "",
+    search: "",
   });
-  
-  const [sortBy, setSortBy] = useState('date');
-  const [sortOrder, setSortOrder] = useState('DESC');
+
+  const [sortBy, setSortBy] = useState("date");
+  const [sortOrder, setSortOrder] = useState("DESC");
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -40,7 +40,7 @@ function OrdersList({ user, onLogout, onOrderSaved }) {
     try {
       const [ordersResult, statusesResult] = await Promise.all([
         window.api.getOrders(null, {}),
-        window.api.getOrderStatuses()
+        window.api.getOrderStatuses(),
       ]);
 
       if (ordersResult.success) {
@@ -50,7 +50,7 @@ function OrdersList({ user, onLogout, onOrderSaved }) {
         setStatuses(statusesResult.statuses);
       }
     } catch (error) {
-      console.error('Ошибка загрузки данных:', error);
+      console.error("Ошибка загрузки данных:", error);
     } finally {
       setLoading(false);
     }
@@ -62,7 +62,7 @@ function OrdersList({ user, onLogout, onOrderSaved }) {
         status: filters.status || undefined,
         search: filters.search || undefined,
         sortBy: sortBy,
-        sortOrder: sortOrder
+        sortOrder: sortOrder,
       };
 
       const result = await window.api.getOrders(null, filterParams);
@@ -70,71 +70,77 @@ function OrdersList({ user, onLogout, onOrderSaved }) {
         setFilteredOrders(result.orders);
       }
     } catch (error) {
-      console.error('Ошибка применения фильтров:', error);
+      console.error("Ошибка применения фильтров:", error);
     }
   };
 
   const handleFilterChange = (field, value) => {
-    setFilters(prev => ({ ...prev, [field]: value }));
+    setFilters((prev) => ({ ...prev, [field]: value }));
   };
 
   const handleSortChange = (field) => {
     if (sortBy === field) {
-      setSortOrder(sortOrder === 'ASC' ? 'DESC' : 'ASC');
+      setSortOrder(sortOrder === "ASC" ? "DESC" : "ASC");
     } else {
       setSortBy(field);
-      setSortOrder('ASC');
+      setSortOrder("ASC");
     }
   };
 
   const clearFilters = () => {
     setFilters({
-      status: '',
-      search: ''
+      status: "",
+      search: "",
     });
-    setSortBy('date');
-    setSortOrder('DESC');
+    setSortBy("date");
+    setSortOrder("DESC");
   };
 
   const handleEditOrder = (orderId) => {
-    navigate('/order-form', { state: { orderId } });
+    navigate("/order-form", { state: { orderId } });
   };
 
   const handleAddOrder = () => {
-    navigate('/order-form');
+    navigate("/order-form");
   };
 
   const handleDeleteOrder = async (orderId) => {
     const confirmed = await showConfirm(
       config.ui.common.confirm,
-      config.ui.orders.deleteConfirm
+      config.ui.orders.deleteConfirm,
     );
-    
+
     if (!confirmed) return;
 
     try {
       const result = await window.api.deleteOrder(orderId);
       if (result.success) {
-        await showInfo(config.ui.common.success, config.ui.orders.deleteSuccess);
+        await showInfo(
+          config.ui.common.success,
+          config.ui.orders.deleteSuccess,
+        );
         loadData();
       } else {
-        await showError(config.ui.common.error, result.message || config.ui.orders.deleteError);
+        await showError(
+          config.ui.common.error,
+          result.message || config.ui.orders.deleteError,
+        );
       }
     } catch (error) {
-      console.error('Ошибка удаления заказа:', error);
+      console.error("Ошибка удаления заказа:", error);
       await showError(config.ui.common.error, config.ui.orders.deleteError);
     }
   };
 
   const handleLogout = () => {
     onLogout();
-    navigate('/');
+    navigate("/");
   };
 
   const formatDate = (dateString) => {
-    if (!dateString) return '';
+    if (!dateString) return "";
     const date = new Date(dateString);
-    return date.toLocaleDateString('ru-RU');
+    return date.toLocaleDateString("ru-RU");
   };
 
   if (loading) {
@@ -151,10 +157,12 @@ function OrdersList({ user, onLogout, onOrderSaved }) {
         <div className="header-right">
           <div className="user-info">
             <span className="user-name">{user.full_name}</span>
-            <button onClick={() => navigate('/products')} className="btn-nav">
+            <button onClick={() => navigate("/products")} className="btn-nav">
               {config.ui.products.title}
             </button>
-            <button onClick={handleLogout} className="btn-logout">{config.ui.common.logout}</button>
+            <button onClick={handleLogout} className="btn-logout">
+              {config.ui.common.logout}
+            </button>
           </div>
         </div>
       </header>
@@ -170,14 +178,14 @@ function OrdersList({ user, onLogout, onOrderSaved }) {
 
         <div className="filters-panel">
           <h2 className="filters-title">{config.ui.orders.filtersTitle}</h2>
-          
+
           <div className="filters-grid">
             <div className="filter-group">
               <label>{config.ui.common.search}:</label>
               <input
                 type="text"
                 value={filters.search}
-                onChange={(e) => handleFilterChange('search', e.target.value)}
+                onChange={(e) => handleFilterChange("search", e.target.value)}
                 placeholder={config.ui.orders.searchPlaceholder}
                 className="filter-input"
               />
@@ -187,12 +195,14 @@ function OrdersList({ user, onLogout, onOrderSaved }) {
               <label>{config.ui.orders.statusLabel}</label>
               <select
                 value={filters.status}
-                onChange={(e) => handleFilterChange('status', e.target.value)}
+                onChange={(e) => handleFilterChange("status", e.target.value)}
                 className="filter-select"
               >
                 <option value="">{config.ui.orders.allStatuses}</option>
-                {statuses.map(status => (
-                  <option key={status} value={status}>{status}</option>
+                {statuses.map((status) => (
+                  <option key={status} value={status}>
+                    {status}
+                  </option>
                 ))}
               </select>
             </div>
@@ -201,18 +211,22 @@ function OrdersList({ user, onLogout, onOrderSaved }) {
           <div className="sort-panel">
             <label>{config.ui.products.sortBy}</label>
             <button
-              onClick={() => handleSortChange('date')}
-              className={`sort-btn ${sortBy === 'date' ? 'active' : ''}`}
+              onClick={() => handleSortChange("date")}
+              className={`sort-btn ${sortBy === "date" ? "active" : ""}`}
             >
-              {config.ui.orders.sortByDate} {sortBy === 'date' && (sortOrder === 'ASC' ? '↑' : '↓')}
+              {config.ui.orders.sortByDate}{" "}
+              {sortBy === "date" && (sortOrder === "ASC" ? "↑" : "↓")}
             </button>
             <button
-              onClick={() => handleSortChange('address')}
-              className={`sort-btn ${sortBy === 'address' ? 'active' : ''}`}
+              onClick={() => handleSortChange("address")}
+              className={`sort-btn ${sortBy === "address" ? "active" : ""}`}
             >
-              {config.ui.orders.sortByAddress} {sortBy === 'address' && (sortOrder === 'ASC' ? '↑' : '↓')}
+              {config.ui.orders.sortByAddress}{" "}
+              {sortBy === "address" && (sortOrder === "ASC" ? "↑" : "↓")}
             </button>
-            <button onClick={clearFilters} className="btn-clear">{config.ui.common.clearFilters}</button>
+            <button onClick={clearFilters} className="btn-clear">
+              {config.ui.common.clearFilters}
+            </button>
           </div>
         </div>
 
@@ -230,15 +244,26 @@ function OrdersList({ user, onLogout, onOrderSaved }) {
                   <th>{config.ui.orders.clientNameHeader}</th>
                   <th>{config.ui.orders.codeHeader}</th>
                   <th>{config.ui.orders.statusHeader}</th>
-                  {user && user.role === config.roles.admin && <th>{config.ui.orders.actionsHeader}</th>}
+                  {user && user.role === config.roles.admin && (
+                    <th>{config.ui.orders.actionsHeader}</th>
+                  )}
                 </tr>
               </thead>
               <tbody>
-                {filteredOrders.map(order => (
-                  <tr 
+                {filteredOrders.map((order) => (
+                  <tr
                     key={order.id}
-                    onClick={() => user && user.role === config.roles.admin && handleEditOrder(order.id)}
-                    style={{ cursor: user && user.role === config.roles.admin ? 'pointer' : 'default' }}
+                    onClick={() =>
+                      user &&
+                      user.role === config.roles.admin &&
+                      handleEditOrder(order.id)
+                    }
+                    style={{
+                      cursor:
+                        user && user.role === config.roles.admin
+                          ? "pointer"
+                          : "default",
+                    }}
                     className="order-row"
                   >
                     <td>{order.order_number}</td>
@@ -248,7 +273,9 @@ function OrdersList({ user, onLogout, onOrderSaved }) {
                     <td>{order.full_name}</td>
                     <td>{order.code}</td>
                     <td>
-                      <span className={`status-badge status-${order.status.toLowerCase().replace(/\s/g, '-')}`}>
+                      <span
+                        className={`status-badge status-${order.status.toLowerCase().replace(/\s/g, "-")}`}
+                      >
                         {order.status}
                       </span>
                     </td>
@@ -288,4 +315,3 @@ function OrdersList({ user, onLogout, onOrderSaved }) {
 }
 
 export default OrdersList;
-

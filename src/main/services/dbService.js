@@ -1,5 +1,3 @@
-// Сервис для работы с базой данных
-
 class DbService {
   constructor(client) {
     this.client = client;
@@ -7,73 +5,72 @@ class DbService {
 
   async auth(login, password) {
     if (!login || !password) {
-      throw new Error('Логин и пароль обязательны');
+      throw new Error("Логин и пароль обязательны");
     }
     const result = await this.client.query(
-      'SELECT id, role, full_name, login FROM users WHERE login = $1 AND password = $2',
-      [login, password]
+      "SELECT id, role, full_name, login FROM users WHERE login = $1 AND password = $2",
+      [login, password],
     );
     return result.rows.length > 0 ? result.rows[0] : null;
   }
 
   async getProducts(filters = {}) {
-    let query = 'SELECT * FROM products WHERE 1=1';
+    let query = "SELECT * FROM products WHERE 1=1";
     const params = [];
     let paramIndex = 1;
 
-    if (filters.category) {
-      query += ` AND (category = $${paramIndex} OR category LIKE $${paramIndex + 1})`;
-      params.push(filters.category);
-      params.push(`%${filters.category}%`);
-      paramIndex += 2;
-    }
+    const addParam = (value) => {
+      params.push(value);
+      return `$${paramIndex++}`;
+    };
 
     if (filters.bikeType) {
-      query += ` AND bike_type = $${paramIndex}`;
-      params.push(filters.bikeType);
-      paramIndex++;
+      const placeholder = addParam(filters.bikeType);
+      query += ` AND category = ${placeholder}`;
     }
 
     if (filters.brand) {
-      query += ` AND brand = $${paramIndex}`;
-      params.push(filters.brand);
-      paramIndex++;
+      const placeholder = addParam(filters.brand);
+      query += ` AND brand = ${placeholder}`;
     }
 
     if (filters.minPrice !== undefined) {
-      query += ` AND price >= $${paramIndex}`;
-      params.push(filters.minPrice);
-      paramIndex++;
+      const placeholder = addParam(filters.minPrice);
+      query += ` AND price >= ${placeholder}`;
     }
 
     if (filters.maxPrice !== undefined) {
-      query += ` AND price <= $${paramIndex}`;
-      params.push(filters.maxPrice);
-      paramIndex++;
+      const placeholder = addParam(filters.maxPrice);
+      query += ` AND price <= ${placeholder}`;
     }
 
     if (filters.search) {
+      const placeholder = addParam(`%${filters.search}%`);
       query += ` AND (
-        name ILIKE $${paramIndex} OR 
-        description ILIKE $${paramIndex} OR 
-        category ILIKE $${paramIndex} OR 
-        bike_type ILIKE $${paramIndex} OR 
-        brand ILIKE $${paramIndex} OR
-        article ILIKE $${paramIndex}
+        name ILIKE ${placeholder} OR 
+        description ILIKE ${placeholder} OR 
+        category ILIKE ${placeholder} OR 
+        bike_type ILIKE ${placeholder} OR 
+        brand ILIKE ${placeholder} OR
+        article ILIKE ${placeholder}
       )`;
-      params.push(`%${filters.search}%`);
-      paramIndex++;
     }
 
     if (filters.sortBy) {
-      const sortOrder = filters.sortOrder || 'ASC';
-      const sortColumn = filters.sortBy === 'price' ? 'price' : 
-                        filters.sortBy === 'name' ? 'name' : 
-                        filters.sortBy === 'discount' ? 'discount' :
-                        filters.sortBy === 'stock' ? 'stock_quantity' : 'id';
+      const sortOrder = filters.sortOrder || "ASC";
+      const sortColumn =
+        filters.sortBy === "price"
+          ? "price"
+          : filters.sortBy === "name"
+            ? "name"
+            : filters.sortBy === "discount"
+              ? "discount"
+              : filters.sortBy === "stock"
+                ? "stock_quantity"
+                : "id";
       query += ` ORDER BY ${sortColumn} ${sortOrder}`;
     } else {
-      query += ' ORDER BY id ASC';
+      query += " ORDER BY id ASC";
     }
 
     const result = await this.client.query(query, params);
@@ -81,44 +78,57 @@ class DbService {
   }
 
   async getProductCategories() {
-    const result = await this.client.query('SELECT DISTINCT category FROM products ORDER BY category');
-    return result.rows.map(r => r.category);
+    const result = await this.client.query(
+      "SELECT DISTINCT category FROM products ORDER BY category",
+    );
+    return result.rows.map((r) => r.category);
   }
 
   async getBikeTypes() {
-    const result = await this.client.query('SELECT DISTINCT bike_type FROM products ORDER BY bike_type');
-    return result.rows.map(r => r.bike_type);
+    // Для фильтра «Тип велосипеда» используем значения из category
+    const result = await this.client.query(
+      "SELECT DISTINCT category FROM products ORDER BY category",
+    );
+    return result.rows.map((r) => r.category);
   }
 
   async getBrands() {
-    const result = await this.client.query('SELECT DISTINCT brand FROM products ORDER BY brand');
-    return result.rows.map(r => r.brand);
+    const result = await this.client.query(
+      "SELECT DISTINCT brand FROM products ORDER BY brand",
+    );
+    return result.rows.map((r) => r.brand);
   }
 
   async getProductById(productId) {
-    if (!productId || isNaN(productId)) {
-      throw new Error('Некорректный ID товара');
+    const id = Number(productId);
+    if (!Number.isInteger(id) || id <= 0) {
+      throw new Error("Некорректный ID товара");
     }
-    const result = await this.client.query('SELECT * FROM products WHERE id = $1', [productId]);
+    const result = await this.client.query(
+      "SELECT * FROM products WHERE id = $1",
+      [id],
+    );
     return result.rows.length > 0 ? result.rows[0] : null;
   }
 
   async getNextProductId() {
-    const result = await this.client.query('SELECT MAX(id) as max_id FROM products');
+    const result = await this.client.query(
+      "SELECT MAX(id) as max_id FROM products",
+    );
     return result.rows[0].max_id ? result.rows[0].max_id + 1 : 1;
   }
 
   async checkProductInOrders(productId) {
     const result = await this.client.query(
-      'SELECT COUNT(*) as count FROM order_items WHERE product_id = $1',
-      [productId]
+      "SELECT COUNT(*) as count FROM order_items WHERE product_id = $1",
+      [productId],
     );
     return parseInt(result.rows[0].count) > 0;
   }
 
   async addProduct(productData) {
     if (!productData || !productData.article || !productData.name) {
-      throw new Error('Артикул и название товара обязательны');
+      throw new Error("Артикул и название товара обязательны");
     }
     const result = await this.client.query(
       `INSERT INTO products (article, name, unit, price, brand, bike_type, category, discount, stock_quantity, description, photo)
@@ -135,18 +145,19 @@ class DbService {
         productData.discount,
         productData.stockQuantity,
         productData.description,
-        productData.photo
-      ]
+        productData.photo,
+      ],
     );
     return result.rows[0];
   }
 
   async updateProduct(productId, productData) {
-    if (!productId || isNaN(productId)) {
-      throw new Error('Некорректный ID товара');
+    const id = Number(productId);
+    if (!Number.isInteger(id) || id <= 0) {
+      throw new Error("Некорректный ID товара");
     }
     if (!productData || !productData.article || !productData.name) {
-      throw new Error('Артикул и название товара обязательны');
+      throw new Error("Артикул и название товара обязательны");
     }
     const result = await this.client.query(
       `UPDATE products 
@@ -167,80 +178,89 @@ class DbService {
         productData.stockQuantity,
         productData.description,
         productData.photo,
-        productId
-      ]
+        id,
+      ],
     );
     return result.rows.length > 0 ? result.rows[0] : null;
   }
 
   async deleteProduct(productId) {
-    if (!productId || isNaN(productId)) {
-      throw new Error('Некорректный ID товара');
+    const id = Number(productId);
+    if (!Number.isInteger(id) || id <= 0) {
+      throw new Error("Некорректный ID товара");
     }
     // Проверяем, используется ли товар в заказах
     const checkResult = await this.client.query(
-      'SELECT COUNT(*) as count FROM order_items WHERE product_id = $1',
-      [productId]
+      "SELECT COUNT(*) as count FROM order_items WHERE product_id = $1",
+      [id],
     );
     const inOrders = parseInt(checkResult.rows[0].count) > 0;
-    
+
     if (inOrders) {
-      throw new Error('Невозможно удалить товар, который присутствует в заказе');
+      throw new Error(
+        "Невозможно удалить товар, который присутствует в заказе",
+      );
     }
 
     // Получаем информацию о фото для удаления
-    const productResult = await this.client.query('SELECT photo FROM products WHERE id = $1', [productId]);
+    const productResult = await this.client.query(
+      "SELECT photo FROM products WHERE id = $1",
+      [id],
+    );
     const photoPath = productResult.rows[0]?.photo;
 
-    // Удаляем товар
-    await this.client.query('DELETE FROM products WHERE id = $1', [productId]);
+    // Удаляем товар насовсем
+    await this.client.query("DELETE FROM products WHERE id = $1", [id]);
 
     return photoPath;
   }
 
   async getOrders(userId = null, filters = {}) {
-    let query = 'SELECT o.*, u.full_name, pp.address FROM orders o JOIN users u ON o.user_id = u.id JOIN pickup_points pp ON o.pickup_point_id = pp.id WHERE 1=1';
+    let query =
+      "SELECT o.*, u.full_name, pp.address FROM orders o JOIN users u ON o.user_id = u.id JOIN pickup_points pp ON o.pickup_point_id = pp.id WHERE 1=1";
     const params = [];
     let paramIndex = 1;
 
+    const addParam = (value) => {
+      params.push(value);
+      return `$${paramIndex++}`;
+    };
+
     if (userId) {
-      query += ` AND o.user_id = $${paramIndex}`;
-      params.push(userId);
-      paramIndex++;
+      const placeholder = addParam(userId);
+      query += ` AND o.user_id = ${placeholder}`;
     }
 
     if (filters.status) {
-      query += ` AND o.status = $${paramIndex}`;
-      params.push(filters.status);
-      paramIndex++;
+      const placeholder = addParam(filters.status);
+      query += ` AND o.status = ${placeholder}`;
     }
 
     // Поиск по всем текстовым полям
     if (filters.search) {
+      const placeholder = addParam(`%${filters.search}%`);
       query += ` AND (
-        u.full_name ILIKE $${paramIndex} OR 
-        o.code ILIKE $${paramIndex} OR 
-        o.order_number::text ILIKE $${paramIndex} OR
-        pp.address ILIKE $${paramIndex}
+        u.full_name ILIKE ${placeholder} OR 
+        o.code ILIKE ${placeholder} OR 
+        o.order_number::text ILIKE ${placeholder} OR
+        pp.address ILIKE ${placeholder}
       )`;
-      params.push(`%${filters.search}%`);
-      paramIndex++;
     }
 
     // Сортировка
     if (filters.sortBy) {
-      const sortOrder = filters.sortOrder || 'ASC';
+      const sortOrder = filters.sortOrder || "ASC";
       let sortColumn;
-      if (filters.sortBy === 'date') {
-        sortColumn = 'o.order_date';
-      } else if (filters.sortBy === 'address') {
-        sortColumn = 'pp.address';
+      if (filters.sortBy === "date") {
+        sortColumn = "o.order_date";
+      } else if (filters.sortBy === "address") {
+        sortColumn = "pp.address";
       } else {
-        sortColumn = 'o.order_number';
+        sortColumn = "o.order_number";
       }
       query += ` ORDER BY ${sortColumn} ${sortOrder}`;
     } else {
-      query += ' ORDER BY o.order_date DESC';
+      query += " ORDER BY o.order_date DESC";
     }
 
     const result = await this.client.query(query, params);
@@ -248,49 +268,56 @@ class DbService {
   }
 
   async getOrderById(orderId) {
-    if (!orderId || isNaN(orderId)) {
-      throw new Error('Некорректный ID заказа');
+    const id = Number(orderId);
+    if (!Number.isInteger(id) || id <= 0) {
+      throw new Error("Некорректный ID заказа");
     }
     const result = await this.client.query(
-      'SELECT o.*, u.full_name, pp.address FROM orders o JOIN users u ON o.user_id = u.id JOIN pickup_points pp ON o.pickup_point_id = pp.id WHERE o.id = $1',
-      [orderId]
+      "SELECT o.*, u.full_name, pp.address FROM orders o JOIN users u ON o.user_id = u.id JOIN pickup_points pp ON o.pickup_point_id = pp.id WHERE o.id = $1",
+      [id],
     );
     return result.rows.length > 0 ? result.rows[0] : null;
   }
 
   async getNextOrderNumber() {
-    const result = await this.client.query('SELECT MAX(order_number) as max_number FROM orders');
+    const result = await this.client.query(
+      "SELECT MAX(order_number) as max_number FROM orders",
+    );
     return result.rows[0].max_number ? result.rows[0].max_number + 1 : 1;
   }
 
   async getPickupPoints() {
-    const result = await this.client.query('SELECT * FROM pickup_points ORDER BY address');
+    const result = await this.client.query(
+      "SELECT * FROM pickup_points ORDER BY address",
+    );
     return result.rows;
   }
 
   async getOrderStatuses() {
     // Получаем уникальные статусы из существующих заказов
-    const result = await this.client.query('SELECT DISTINCT status FROM orders ORDER BY status');
-    return result.rows.map(r => r.status);
+    const result = await this.client.query(
+      "SELECT DISTINCT status FROM orders ORDER BY status",
+    );
+    return result.rows.map((r) => r.status);
   }
 
   async addOrder(orderData) {
     if (!orderData || !orderData.pickupPointId) {
-      throw new Error('Пункт выдачи обязателен');
+      throw new Error("Пункт выдачи обязателен");
     }
-    
+
     // Если userId не указан, берем первого клиента из базы
     let userId = orderData.userId;
     if (!userId) {
       const clientResult = await this.client.query(
-        "SELECT id FROM users WHERE role = 'Авторизированный клиент' LIMIT 1"
+        "SELECT id FROM users WHERE role = 'Авторизированный клиент' LIMIT 1",
       );
       if (clientResult.rows.length === 0) {
-        throw new Error('Не найден клиент для создания заказа');
+        throw new Error("Не найден клиент для создания заказа");
       }
       userId = clientResult.rows[0].id;
     }
-    
+
     const result = await this.client.query(
       `INSERT INTO orders (order_number, order_date, delivery_date, pickup_point_id, user_id, code, status)
        VALUES ($1, $2, $3, $4, $5, $6, $7)
@@ -302,15 +329,16 @@ class DbService {
         orderData.pickupPointId,
         userId,
         orderData.code,
-        orderData.status
-      ]
+        orderData.status,
+      ],
     );
     return result.rows[0];
   }
 
   async updateOrder(orderId, orderData) {
-    if (!orderId || isNaN(orderId)) {
-      throw new Error('Некорректный ID заказа');
+    const id = Number(orderId);
+    if (!Number.isInteger(id) || id <= 0) {
+      throw new Error("Некорректный ID заказа");
     }
     const result = await this.client.query(
       `UPDATE orders 
@@ -324,17 +352,18 @@ class DbService {
         orderData.pickupPointId,
         orderData.code,
         orderData.status,
-        orderId
-      ]
+        id,
+      ],
     );
     return result.rows.length > 0 ? result.rows[0] : null;
   }
 
   async deleteOrder(orderId) {
-    if (!orderId || isNaN(orderId)) {
-      throw new Error('Некорректный ID заказа');
+    const id = Number(orderId);
+    if (!Number.isInteger(id) || id <= 0) {
+      throw new Error("Некорректный ID заказа");
     }
-    await this.client.query('DELETE FROM orders WHERE id = $1', [orderId]);
+    await this.client.query("DELETE FROM orders WHERE id = $1", [id]);
     return true;
   }
 
@@ -344,11 +373,10 @@ class DbService {
        FROM order_items oi 
        JOIN products p ON oi.product_id = p.id 
        WHERE oi.order_id = $1`,
-      [orderId]
+      [orderId],
     );
     return result.rows;
   }
 }
 
 export default DbService;
-

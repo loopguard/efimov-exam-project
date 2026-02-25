@@ -1,10 +1,10 @@
-import { useState, useEffect } from 'react';
-import { useNavigate, useLocation } from 'react-router';
-import placeholderImage from '@resources/images/picture.png';
-import { getProductImageSync } from '../utils/imageLoader';
-import { showError, showInfo, showConfirm } from '../utils/dialog';
-import { domainConfig } from '../../../config/domain-config';
-import './ProductForm.css';
+import { useState, useEffect } from "react";
+import { useNavigate, useLocation } from "react-router";
+import placeholderImage from "@resources/images/picture.png";
+import { getProductImageSync, isUploadedImage } from "../utils/imageLoader";
+import { showError, showInfo, showConfirm } from "../utils/dialog";
+import { domainConfig } from "../../../config/domain-config";
+import "./ProductForm.css";
 
 function ProductForm({ user, onSave }) {
   const config = domainConfig;
@@ -21,18 +21,18 @@ function ProductForm({ user, onSave }) {
   const [nextId, setNextId] = useState(null);
 
   const [formData, setFormData] = useState({
-    id: '',
-    article: '',
-    name: '',
-    category: '',
-    description: '',
-    brand: '',
-    bikeType: '',
-    price: '',
-    unit: '',
-    stockQuantity: '',
-    discount: '0',
-    photo: ''
+    id: "",
+    article: "",
+    name: "",
+    category: "",
+    description: "",
+    brand: "",
+    bikeType: "",
+    price: "",
+    unit: "",
+    stockQuantity: "",
+    discount: "0",
+    photo: "",
   });
 
   const [imagePreview, setImagePreview] = useState(placeholderImage);
@@ -41,7 +41,7 @@ function ProductForm({ user, onSave }) {
 
   useEffect(() => {
     if (!user || user.role !== config.roles.admin) {
-      navigate('/products');
+      navigate("/products");
       return;
     }
 
@@ -52,11 +52,12 @@ function ProductForm({ user, onSave }) {
     setLoading(true);
     try {
       // Загружаем категории, бренды и типы велосипедов
-      const [categoriesResult, brandsResult, bikeTypesResult] = await Promise.all([
-        window.api.getProductCategories(),
-        window.api.getBrands(),
-        window.api.getBikeTypes()
-      ]);
+      const [categoriesResult, brandsResult, bikeTypesResult] =
+        await Promise.all([
+          window.api.getProductCategories(),
+          window.api.getBrands(),
+          window.api.getBikeTypes(),
+        ]);
 
       if (categoriesResult.success) {
         setCategories(categoriesResult.categories);
@@ -78,46 +79,70 @@ function ProductForm({ user, onSave }) {
             article: product.article,
             name: product.name,
             category: product.category,
-            description: product.description || '',
+            description: product.description || "",
             brand: product.brand,
-            bikeType: product.bike_type || '',
+            bikeType: product.bike_type || "",
             price: product.price.toString(),
             unit: product.unit,
             stockQuantity: product.stock_quantity.toString(),
             discount: product.discount.toString(),
-            photo: product.photo || ''
+            photo: product.photo || "",
           });
 
           // Загружаем изображение
           if (product.photo) {
-            const imagePath = getProductImageSync(product.photo);
-            setImagePreview(imagePath);
+            if (
+              isUploadedImage(product.photo) &&
+              window.api &&
+              window.api.getImagePath
+            ) {
+              try {
+                const imageResult = await window.api.getImagePath(
+                  product.photo,
+                );
+                if (imageResult && imageResult.success && imageResult.path) {
+                  setImagePreview(imageResult.path);
+                } else {
+                  const imagePath = getProductImageSync(product.photo);
+                  setImagePreview(imagePath);
+                }
+              } catch (error) {
+                console.error("Ошибка загрузки изображения товара:", error);
+                const imagePath = getProductImageSync(product.photo);
+                setImagePreview(imagePath);
+              }
+            } else {
+              const imagePath = getProductImageSync(product.photo);
+              setImagePreview(imagePath);
+            }
+          } else {
+            setImagePreview(placeholderImage);
           }
         } else {
-          await showError('Ошибка', 'Товар не найден');
-          navigate('/products');
+          await showError("Ошибка", "Товар не найден");
+          navigate("/products");
         }
       } else {
         // Режим добавления - получаем следующий ID
         const idResult = await window.api.getNextProductId();
         if (idResult.success) {
           setNextId(idResult.nextId);
-          setFormData(prev => ({ ...prev, id: idResult.nextId.toString() }));
+          setFormData((prev) => ({ ...prev, id: idResult.nextId.toString() }));
         }
       }
     } catch (error) {
-      console.error('Ошибка загрузки данных формы:', error);
-      await showError('Ошибка', 'Не удалось загрузить данные формы');
+      console.error("Ошибка загрузки данных формы:", error);
+      await showError("Ошибка", "Не удалось загрузить данные формы");
     } finally {
       setLoading(false);
     }
   };
 
   const handleInputChange = (field, value) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
+    setFormData((prev) => ({ ...prev, [field]: value }));
     // Очищаем ошибку для этого поля
     if (errors[field]) {
-      setErrors(prev => {
+      setErrors((prev) => {
         const newErrors = { ...prev };
         delete newErrors[field];
         return newErrors;
@@ -129,38 +154,39 @@ function ProductForm({ user, onSave }) {
     const newErrors = {};
 
     if (!formData.article.trim()) {
-      newErrors.article = 'Артикул обязателен для заполнения';
+      newErrors.article = "Артикул обязателен для заполнения";
     }
 
     if (!formData.name.trim()) {
-      newErrors.name = 'Наименование товара обязательно для заполнения';
+      newErrors.name = "Наименование товара обязательно для заполнения";
     }
 
     if (!formData.category) {
-      newErrors.category = 'Категория обязательна для выбора';
+      newErrors.category = "Категория обязательна для выбора";
     }
 
     if (!formData.brand) {
-      newErrors.brand = 'Бренд обязателен для выбора';
+      newErrors.brand = "Бренд обязателен для выбора";
     }
 
     const price = parseFloat(formData.price);
     if (isNaN(price) || price < 0) {
-      newErrors.price = 'Цена должна быть неотрицательным числом';
+      newErrors.price = "Цена должна быть неотрицательным числом";
     }
 
     const stockQuantity = parseInt(formData.stockQuantity);
     if (isNaN(stockQuantity) || stockQuantity < 0) {
-      newErrors.stockQuantity = 'Количество на складе должно быть неотрицательным числом';
+      newErrors.stockQuantity =
+        "Количество на складе должно быть неотрицательным числом";
     }
 
     const discount = parseInt(formData.discount);
     if (isNaN(discount) || discount < 0 || discount > 100) {
-      newErrors.discount = 'Скидка должна быть числом от 0 до 100';
+      newErrors.discount = "Скидка должна быть числом от 0 до 100";
     }
 
     if (!formData.unit.trim()) {
-      newErrors.unit = 'Единица измерения обязательна для заполнения';
+      newErrors.unit = "Единица измерения обязательна для заполнения";
     }
 
     setErrors(newErrors);
@@ -172,8 +198,8 @@ function ProductForm({ user, onSave }) {
     if (!file) return;
 
     // Проверяем тип файла
-    if (!file.type.startsWith('image/')) {
-      await showError('Ошибка', 'Выбранный файл не является изображением');
+    if (!file.type.startsWith("image/")) {
+      await showError("Ошибка", "Выбранный файл не является изображением");
       return;
     }
 
@@ -194,7 +220,7 @@ function ProductForm({ user, onSave }) {
       reader.onload = (event) => {
         const img = new Image();
         img.onload = () => {
-          const canvas = document.createElement('canvas');
+          const canvas = document.createElement("canvas");
           let width = img.width;
           let height = img.height;
 
@@ -207,23 +233,27 @@ function ProductForm({ user, onSave }) {
 
           canvas.width = maxWidth;
           canvas.height = maxHeight;
-          const ctx = canvas.getContext('2d');
-          
+          const ctx = canvas.getContext("2d");
+
           // Белый фон для изображений с другими пропорциями
-          ctx.fillStyle = '#FFFFFF';
+          ctx.fillStyle = "#FFFFFF";
           ctx.fillRect(0, 0, maxWidth, maxHeight);
-          
+
           // Центрируем изображение на холсте
           const x = (maxWidth - width) / 2;
           const y = (maxHeight - height) / 2;
           ctx.drawImage(img, x, y, width, height);
 
           // Конвертируем в JPEG с качеством 90%
-          canvas.toBlob((blob) => {
-            const reader = new FileReader();
-            reader.onload = () => resolve(reader.result);
-            reader.readAsDataURL(blob);
-          }, 'image/jpeg', 0.9);
+          canvas.toBlob(
+            (blob) => {
+              const reader = new FileReader();
+              reader.onload = () => resolve(reader.result);
+              reader.readAsDataURL(blob);
+            },
+            "image/jpeg",
+            0.9,
+          );
         };
         img.src = event.target.result;
       };
@@ -235,7 +265,10 @@ function ProductForm({ user, onSave }) {
     e.preventDefault();
 
     if (!validateForm()) {
-      await showError('Ошибка валидации', 'Пожалуйста, исправьте ошибки в форме');
+      await showError(
+        "Ошибка валидации",
+        "Пожалуйста, исправьте ошибки в форме",
+      );
       return;
     }
 
@@ -246,12 +279,15 @@ function ProductForm({ user, onSave }) {
       // Если выбрано новое изображение, сохраняем его
       if (imageFile) {
         const resizedImage = await resizeImage(imageFile, 300, 200);
-        const saveResult = await window.api.saveImage(resizedImage, isEditMode ? formData.photo : null);
-        
+        const saveResult = await window.api.saveImage(
+          resizedImage,
+          isEditMode ? formData.photo : null,
+        );
+
         if (saveResult.success) {
           imagePath = saveResult.path;
         } else {
-          await showError('Ошибка', 'Не удалось сохранить изображение');
+          await showError("Ошибка", "Не удалось сохранить изображение");
           setSaving(false);
           return;
         }
@@ -260,15 +296,15 @@ function ProductForm({ user, onSave }) {
       const productData = {
         article: formData.article.trim(),
         name: formData.name.trim(),
-        category: formData.category,
+        category: formData.bikeType,
         description: formData.description.trim(),
         brand: formData.brand,
-        bikeType: formData.bikeType || '',
+        bikeType: formData.bikeType || "",
         price: parseFloat(formData.price),
         unit: formData.unit.trim(),
         stockQuantity: parseInt(formData.stockQuantity),
         discount: parseInt(formData.discount),
-        photo: imagePath
+        photo: imagePath,
       };
 
       let result;
@@ -279,17 +315,23 @@ function ProductForm({ user, onSave }) {
       }
 
       if (result.success) {
-        await showInfo('Успех', isEditMode ? 'Товар успешно обновлен' : 'Товар успешно добавлен');
+        await showInfo(
+          "Успех",
+          isEditMode ? "Товар успешно обновлен" : "Товар успешно добавлен",
+        );
         if (onSave) {
           onSave();
         }
-        navigate('/products');
+        navigate("/products");
       } else {
-        await showError('Ошибка', result.message || 'Не удалось сохранить товар');
+        await showError(
+          "Ошибка",
+          result.message || "Не удалось сохранить товар",
+        );
       }
     } catch (error) {
-      console.error('Ошибка сохранения товара:', error);
-      await showError('Ошибка', 'Произошла ошибка при сохранении товара');
+      console.error("Ошибка сохранения товара:", error);
+      await showError("Ошибка", "Произошла ошибка при сохранении товара");
     } finally {
       setSaving(false);
     }
@@ -297,10 +339,13 @@ function ProductForm({ user, onSave }) {
 
   const handleCancel = async () => {
     if (imageFile || (isEditMode && formData.photo)) {
-      const confirmed = await showConfirm('Подтверждение', 'Вы уверены, что хотите отменить изменения?');
+      const confirmed = await showConfirm(
+        "Подтверждение",
+        "Вы уверены, что хотите отменить изменения?",
+      );
       if (!confirmed) return;
     }
-    navigate('/products');
+    navigate("/products");
   };
 
   if (loading) {
@@ -310,9 +355,13 @@ function ProductForm({ user, onSave }) {
   return (
     <div className="product-form-container">
       <header className="form-header">
-        <button onClick={handleCancel} className="btn-back">← Назад</button>
+        <button onClick={handleCancel} className="btn-back">
+          ← Назад
+        </button>
         <h1 className="form-title">
-          {isEditMode ? config.ui.products.editProduct : config.ui.products.addProductTitle}
+          {isEditMode
+            ? config.ui.products.editProduct
+            : config.ui.products.addProductTitle}
         </h1>
       </header>
 
@@ -320,7 +369,7 @@ function ProductForm({ user, onSave }) {
         <div className="form-grid">
           <div className="form-section">
             <h2 className="section-title">Основная информация</h2>
-            
+
             {isEditMode && (
               <div className="form-group">
                 <label htmlFor="id">ID товара:</label>
@@ -335,46 +384,58 @@ function ProductForm({ user, onSave }) {
             )}
 
             <div className="form-group">
-              <label htmlFor="article">Артикул <span className="required">*</span>:</label>
+              <label htmlFor="article">
+                Артикул <span className="required">*</span>:
+              </label>
               <input
                 type="text"
                 id="article"
                 value={formData.article}
-                onChange={(e) => handleInputChange('article', e.target.value)}
-                className={`form-input ${errors.article ? 'error' : ''}`}
+                onChange={(e) => handleInputChange("article", e.target.value)}
+                className={`form-input ${errors.article ? "error" : ""}`}
                 required
               />
-              {errors.article && <span className="error-text">{errors.article}</span>}
+              {errors.article && (
+                <span className="error-text">{errors.article}</span>
+              )}
             </div>
 
             <div className="form-group">
-              <label htmlFor="name">Наименование товара <span className="required">*</span>:</label>
+              <label htmlFor="name">
+                Наименование товара <span className="required">*</span>:
+              </label>
               <input
                 type="text"
                 id="name"
                 value={formData.name}
-                onChange={(e) => handleInputChange('name', e.target.value)}
-                className={`form-input ${errors.name ? 'error' : ''}`}
+                onChange={(e) => handleInputChange("name", e.target.value)}
+                className={`form-input ${errors.name ? "error" : ""}`}
                 required
               />
               {errors.name && <span className="error-text">{errors.name}</span>}
             </div>
 
             <div className="form-group">
-              <label htmlFor="category">Категория товара <span className="required">*</span>:</label>
+              <label htmlFor="category">
+                Категория товара <span className="required">*</span>:
+              </label>
               <select
                 id="category"
                 value={formData.category}
-                onChange={(e) => handleInputChange('category', e.target.value)}
-                className={`form-select ${errors.category ? 'error' : ''}`}
+                onChange={(e) => handleInputChange("category", e.target.value)}
+                className={`form-select ${errors.category ? "error" : ""}`}
                 required
               >
                 <option value="">Выберите категорию</option>
-                {categories.map(cat => (
-                  <option key={cat} value={cat}>{cat}</option>
+                {categories.map((cat) => (
+                  <option key={cat} value={cat}>
+                    {cat}
+                  </option>
                 ))}
               </select>
-              {errors.category && <span className="error-text">{errors.category}</span>}
+              {errors.category && (
+                <span className="error-text">{errors.category}</span>
+              )}
             </div>
 
             <div className="form-group">
@@ -382,23 +443,29 @@ function ProductForm({ user, onSave }) {
               <textarea
                 id="description"
                 value={formData.description}
-                onChange={(e) => handleInputChange('description', e.target.value)}
+                onChange={(e) =>
+                  handleInputChange("description", e.target.value)
+                }
                 className="form-textarea"
                 rows="4"
               />
             </div>
 
             <div className="form-group">
-              <label htmlFor="bikeType">{config.ui.productForm.cakeTypeLabel}</label>
+              <label htmlFor="bikeType">
+                {config.ui.productForm.cakeTypeLabel}
+              </label>
               <select
                 id="bikeType"
                 value={formData.bikeType}
-                onChange={(e) => handleInputChange('bikeType', e.target.value)}
+                onChange={(e) => handleInputChange("bikeType", e.target.value)}
                 className="form-select"
               >
                 <option value="">{config.ui.productForm.selectCakeType}</option>
-                {bikeTypes.map(type => (
-                  <option key={type} value={type}>{type}</option>
+                {bikeTypes.map((type) => (
+                  <option key={type} value={type}>
+                    {type}
+                  </option>
                 ))}
               </select>
             </div>
@@ -408,7 +475,11 @@ function ProductForm({ user, onSave }) {
             <h2 className="section-title">Изображение</h2>
             <div className="image-section">
               <div className="image-preview">
-                <img src={imagePreview} alt="Предпросмотр" className="preview-image" />
+                <img
+                  src={imagePreview}
+                  alt="Предпросмотр"
+                  className="preview-image"
+                />
               </div>
               <input
                 type="file"
@@ -418,9 +489,13 @@ function ProductForm({ user, onSave }) {
                 className="image-input"
               />
               <label htmlFor="image-upload" className="btn-image-upload">
-                {formData.photo ? 'Заменить изображение' : 'Выбрать изображение'}
+                {formData.photo
+                  ? "Заменить изображение"
+                  : "Выбрать изображение"}
               </label>
-              <p className="image-hint">Рекомендуемый размер: 300x200 пикселей</p>
+              <p className="image-hint">
+                Рекомендуемый размер: 300x200 пикселей
+              </p>
             </div>
           </div>
         </div>
@@ -429,48 +504,65 @@ function ProductForm({ user, onSave }) {
           <h2 className="section-title">Характеристики и цены</h2>
           <div className="form-row">
             <div className="form-group">
-              <label htmlFor="brand">{config.ui.productForm.manufacturerLabel} <span className="required">{config.ui.common.required}</span>:</label>
+              <label htmlFor="brand">
+                {config.ui.productForm.manufacturerLabel}{" "}
+                <span className="required">{config.ui.common.required}</span>:
+              </label>
               <select
                 id="brand"
                 value={formData.brand}
-                onChange={(e) => handleInputChange('brand', e.target.value)}
-                className={`form-select ${errors.brand ? 'error' : ''}`}
+                onChange={(e) => handleInputChange("brand", e.target.value)}
+                className={`form-select ${errors.brand ? "error" : ""}`}
                 required
               >
-                <option value="">{config.ui.productForm.selectManufacturer}</option>
-                {brands.map(brand => (
-                  <option key={brand} value={brand}>{brand}</option>
+                <option value="">
+                  {config.ui.productForm.selectManufacturer}
+                </option>
+                {brands.map((brand) => (
+                  <option key={brand} value={brand}>
+                    {brand}
+                  </option>
                 ))}
               </select>
-              {errors.brand && <span className="error-text">{errors.brand}</span>}
+              {errors.brand && (
+                <span className="error-text">{errors.brand}</span>
+              )}
             </div>
           </div>
 
           <div className="form-row">
             <div className="form-group">
-              <label htmlFor="price">Цена (руб.) <span className="required">*</span>:</label>
+              <label htmlFor="price">
+                Цена (руб.) <span className="required">*</span>:
+              </label>
               <input
                 type="number"
                 id="price"
                 value={formData.price}
-                onChange={(e) => handleInputChange('price', e.target.value)}
+                onChange={(e) => handleInputChange("price", e.target.value)}
                 step="0.01"
                 min="0"
-                className={`form-input ${errors.price ? 'error' : ''}`}
+                className={`form-input ${errors.price ? "error" : ""}`}
                 required
               />
-              {errors.price && <span className="error-text">{errors.price}</span>}
-              <span className="input-hint">Может включать сотые части (например, 123.45)</span>
+              {errors.price && (
+                <span className="error-text">{errors.price}</span>
+              )}
+              <span className="input-hint">
+                Может включать сотые части (например, 123.45)
+              </span>
             </div>
 
             <div className="form-group">
-              <label htmlFor="unit">Единица измерения <span className="required">*</span>:</label>
+              <label htmlFor="unit">
+                Единица измерения <span className="required">*</span>:
+              </label>
               <input
                 type="text"
                 id="unit"
                 value={formData.unit}
-                onChange={(e) => handleInputChange('unit', e.target.value)}
-                className={`form-input ${errors.unit ? 'error' : ''}`}
+                onChange={(e) => handleInputChange("unit", e.target.value)}
+                className={`form-input ${errors.unit ? "error" : ""}`}
                 required
               />
               {errors.unit && <span className="error-text">{errors.unit}</span>}
@@ -479,43 +571,62 @@ function ProductForm({ user, onSave }) {
 
           <div className="form-row">
             <div className="form-group">
-              <label htmlFor="stockQuantity">Количество на складе (шт.) <span className="required">*</span>:</label>
+              <label htmlFor="stockQuantity">
+                Количество на складе (шт.) <span className="required">*</span>:
+              </label>
               <input
                 type="number"
                 id="stockQuantity"
                 value={formData.stockQuantity}
-                onChange={(e) => handleInputChange('stockQuantity', e.target.value)}
+                onChange={(e) =>
+                  handleInputChange("stockQuantity", e.target.value)
+                }
                 min="0"
-                className={`form-input ${errors.stockQuantity ? 'error' : ''}`}
+                className={`form-input ${errors.stockQuantity ? "error" : ""}`}
                 required
               />
-              {errors.stockQuantity && <span className="error-text">{errors.stockQuantity}</span>}
+              {errors.stockQuantity && (
+                <span className="error-text">{errors.stockQuantity}</span>
+              )}
               <span className="input-hint">Не может быть отрицательным</span>
             </div>
 
             <div className="form-group">
-              <label htmlFor="discount">Действующая скидка (%) <span className="required">*</span>:</label>
+              <label htmlFor="discount">
+                Действующая скидка (%) <span className="required">*</span>:
+              </label>
               <input
                 type="number"
                 id="discount"
                 value={formData.discount}
-                onChange={(e) => handleInputChange('discount', e.target.value)}
+                onChange={(e) => handleInputChange("discount", e.target.value)}
                 min="0"
                 max="100"
-                className={`form-input ${errors.discount ? 'error' : ''}`}
+                className={`form-input ${errors.discount ? "error" : ""}`}
                 required
               />
-              {errors.discount && <span className="error-text">{errors.discount}</span>}
+              {errors.discount && (
+                <span className="error-text">{errors.discount}</span>
+              )}
             </div>
           </div>
         </div>
 
         <div className="form-actions">
-          <button type="button" onClick={handleCancel} className="btn-cancel" disabled={saving}>
+          <button
+            type="button"
+            onClick={handleCancel}
+            className="btn-cancel"
+            disabled={saving}
+          >
             Отмена
           </button>
           <button type="submit" className="btn-save" disabled={saving}>
-            {saving ? config.ui.productForm.saving : (isEditMode ? config.ui.productForm.saveButton : config.ui.productForm.addButton)}
+            {saving
+              ? config.ui.productForm.saving
+              : isEditMode
+                ? config.ui.productForm.saveButton
+                : config.ui.productForm.addButton}
           </button>
         </div>
       </form>
@@ -524,4 +635,3 @@ function ProductForm({ user, onSave }) {
 }
 
 export default ProductForm;
-

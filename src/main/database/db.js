@@ -1,15 +1,17 @@
-import { Client } from 'pg';
-import { dbConfig } from '../../config/db.js';
+import { Client } from "pg";
+import { dbConfig } from "../../config/db.js";
 
-export default async () => {
+async function connectDB() {
   const client = new Client(dbConfig);
 
   try {
     await client.connect();
-    console.log('Подключение к базе данных установлено');
+    console.log("Подключение к базе данных установлено");
     return client;
   } catch (error) {
-    console.error('Ошибка подключения к базе данных:', error);
+    console.error("Ошибка подключения к базе данных:", error);
     throw error;
   }
-};
+}
+
+export default connectDB;

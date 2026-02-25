@@ -1,27 +1,27 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router';
-import logoImage from '@resources/images/Icon.JPG';
-import { domainConfig } from '../../../config/domain-config';
-import './Login.css';
+import { useState } from "react";
+import { useNavigate } from "react-router";
+import logoImage from "@resources/images/Icon.JPG";
+import { domainConfig } from "../../../config/domain-config";
+import "./Login.css";
 
 function Login({ onLogin }) {
   const config = domainConfig;
-  const [login, setLogin] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+  const [login, setLogin] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError('');
+    setError("");
     setLoading(true);
 
     try {
       const result = await window.api.auth(login, password);
       if (result.success) {
         onLogin(result.user);
-        navigate('/products');
+        navigate("/products");
       } else {
         setError(result.message || config.ui.login.errorAuth);
       }
@@ -34,7 +34,7 @@ function Login({ onLogin }) {
   };
 
   const handleGuestAccess = () => {
-    navigate('/products');
+    navigate("/products");
   };
 
   return (
@@ -74,12 +74,10 @@ function Login({ onLogin }) {
 
           {error && <div className="error-message">{error}</div>}
 
-          <button
-            type="submit"
-            className="btn-primary"
-            disabled={loading}
-          >
-            {loading ? config.ui.login.submitting : config.ui.login.submitButton}
+          <button type="submit" className="btn-primary" disabled={loading}>
+            {loading
+              ? config.ui.login.submitting
+              : config.ui.login.submitButton}
           </button>
         </form>
 

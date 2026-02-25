@@ -25,11 +25,12 @@
 - `DB_NAME: exam_project`
 
 ### Данные
-Сырые данные лежат в директории [import](resources/import). 
-
-Маппинг на модели данных определяется конфигом [domain-config.js](src/config/domain-config.js). 
+- Сырые данные лежат в директории [import](resources/import). 
+Маппинг на модели данных определяется конфигом [domain-config.js](src/config/domain-config.js) и выполняется в процессе импорта скриптом [import-data.js](src/main/database/import-data.js) при выполнении `make setup`
+- Также отдельно лежит sql скрипт для создания всех таблиц и вставки данных [import_data.sql](docs/import_data.sql)
 
 ### Документация
+Все артефакты лежат в [docs](docs)
 
 ### Схема работы приложения
 Диаграммы лежат в директории [sequence_diagram](docs/sequence_diagram) и рабиты по ролям(plantuml продублирован png рядом):

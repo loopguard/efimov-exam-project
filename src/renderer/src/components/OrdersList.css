@@ -1,117 +1,8 @@
-.orders-container {
-  width: 100%;
-  min-height: 100vh;
-  background-color: white;
-  font-family: Arial, sans-serif;
-}
-
-.orders-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 20px;
-  background-color: #6A5ACD;
-  border-bottom: 2px solid #000;
-}
-
-.header-left {
-  display: flex;
-  align-items: center;
-  gap: 15px;
-}
-
-.header-logo {
-  width: 60px;
-  height: auto;
-  object-fit: contain;
-}
-
-.header-title {
-  font-size: 24px;
-  font-weight: bold;
-  color: white;
-  margin: 0;
-}
-
-.header-right {
-  display: flex;
-  align-items: center;
-  gap: 15px;
-}
-
-.user-info {
-  display: flex;
-  align-items: center;
-  gap: 15px;
-}
-
-.user-name {
-  font-size: 16px;
-  font-weight: bold;
-  color: white;
-}
-
-.btn-nav,
-.btn-logout {
-  padding: 8px 16px;
-  background-color: #4B0082;
-  color: #fff;
-  border: none;
-  border-radius: 4px;
-  font-size: 14px;
-  font-weight: bold;
-  font-family: Arial, sans-serif;
-  cursor: pointer;
-  transition: background-color 0.3s;
-}
-
-.btn-nav:hover,
-.btn-logout:hover {
-  background-color: #3a0066;
-}
-
 .orders-content {
   padding: 20px;
 }
 
-.admin-actions {
-  margin-bottom: 20px;
-  display: flex;
-  justify-content: flex-end;
-}
-
-.btn-add-order {
-  padding: 10px 20px;
-  background-color: #4B0082;
-  color: #fff;
-  border: none;
-  border-radius: 4px;
-  font-size: 16px;
-  font-weight: bold;
-  font-family: Arial, sans-serif;
-  cursor: pointer;
-  transition: background-color 0.3s;
-}
-
-.btn-add-order:hover {
-  background-color: #3a0066;
-}
-
-.filters-panel {
-  background-color: white;
-  border: 2px solid #6A5ACD;
-  border-radius: 8px;
-  padding: 20px;
-  margin-bottom: 20px;
-}
-
-.filters-title {
-  font-size: 18px;
-  font-weight: bold;
-  margin-bottom: 15px;
-  color: #000;
-}
-
+/* Сетка фильтров для заказов (2 колонки) */
 .filters-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -119,88 +10,9 @@
   margin-bottom: 15px;
 }
 
-.filter-group {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.filter-group label {
-  font-size: 14px;
-  font-weight: bold;
-  color: #000;
-}
-
-.filter-input,
-.filter-select {
-  padding: 6px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  font-size: 14px;
-  font-family: Arial, sans-serif;
-}
-
-.filter-input:focus,
-.filter-select:focus {
-  outline: none;
-  border-color: #6A5ACD;
-  box-shadow: 0 0 5px rgba(106, 90, 205, 0.3);
-}
-
-.sort-panel {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.sort-panel label {
-  font-size: 14px;
-  font-weight: bold;
-  color: #000;
-}
-
-.sort-btn {
-  padding: 6px 12px;
-  background-color: white;
-  color: #000;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  font-size: 14px;
-  font-family: Arial, sans-serif;
-  cursor: pointer;
-  transition: all 0.3s;
-}
-
-.sort-btn:hover {
-  background-color: #f0f0f0;
-}
-
-.sort-btn.active {
-  background-color: #4B0082;
-  border-color: #4B0082;
-  font-weight: bold;
-}
-
-.btn-clear {
-  padding: 6px 12px;
-  background-color: #4B0082;
-  color: white;
-  border: none;
-  border-radius: 4px;
-  font-size: 14px;
-  font-family: Arial, sans-serif;
-  cursor: pointer;
-  transition: background-color 0.3s;
-}
-
-.btn-clear:hover {
-  background-color: #3a0066;
-}
-
 .orders-list {
   background-color: white;
-  border: 2px solid #FC34C8;
+  border: 2px solid #6A5ACD;
   border-radius: 8px;
   overflow: hidden;
 }
@@ -239,8 +51,8 @@
   align-items: center;
 }
 
-.btn-edit,
-.btn-delete {
+.order-actions .btn-edit,
+.order-actions .btn-delete {
   padding: 6px 10px;
   border: none;
   border-radius: 4px;
@@ -250,12 +62,12 @@
   background-color: transparent;
 }
 
-.btn-edit:hover {
+.order-actions .btn-edit:hover {
   background-color: #31EBFF;
   transform: scale(1.1);
 }
 
-.btn-delete:hover {
+.order-actions .btn-delete:hover {
   background-color: #ff4444;
   transform: scale(1.1);
 }
@@ -288,7 +100,6 @@
   color: white;
 }
 
-.loading,
 .no-orders {
   text-align: center;
   padding: 40px;

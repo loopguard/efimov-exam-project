@@ -1,27 +1,29 @@
-import pg from 'pg';
+import pg from "pg";
 const { Client } = pg;
-import fs from 'fs';
-import path from 'path';
-import { fileURLToPath } from 'url';
-import { dbConfig } from '../../config/db.js';
+import fs from "fs";
+import path from "path";
+import { fileURLToPath } from "url";
+import { dbConfig } from "../../config/db.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+const POSTGRES_DB_NAME = "postgres";
+
 async function initDatabase() {
   const client = new Client({
     ...dbConfig,
-    database: 'postgres' // Подключаемся к postgres для создания БД
+    database: POSTGRES_DB_NAME,
   });
 
   try {
     await client.connect();
-    console.log('Подключение к PostgreSQL установлено');
+    console.log("Подключение к PostgreSQL установлено");
 
     // Проверяем, существует ли база данных
     const dbCheckResult = await client.query(
       `SELECT 1 FROM pg_database WHERE datname = $1`,
-      [dbConfig.database]
+      [dbConfig.database],
     );
 
     if (dbCheckResult.rows.length === 0) {
@@ -40,23 +42,22 @@ async function initDatabase() {
     console.log(`Подключение к базе данных ${dbConfig.database} установлено`);
 
     // Читаем и выполняем SQL схему
-    const schemaPath = path.join(__dirname, 'schema.sql');
-    const schemaSQL = fs.readFileSync(schemaPath, 'utf-8');
+    const schemaPath = path.join(__dirname, "schema.sql");
+    const schemaSQL = fs.readFileSync(schemaPath, "utf-8");
 
-    console.log('Выполнение SQL схемы...');
+    console.log("Выполнение SQL схемы...");
     await schemaClient.query(schemaSQL);
-    console.log('Схема базы данных создана успешно');
+    console.log("Схема базы данных создана успешно");
 
     await schemaClient.end();
-    console.log('Инициализация базы данных завершена');
+    console.log("Инициализация базы данных завершена");
   } catch (error) {
-    console.error('Ошибка при инициализации базы данных:', error);
+    console.error("Ошибка при инициализации базы данных:", error);
     throw error;
   }
 }
 
 initDatabase().catch((error) => {
-  console.error('Критическая ошибка:', error);
+  console.error("Критическая ошибка:", error);
   process.exit(1);
 });
-
