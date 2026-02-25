@@ -1,8 +1,10 @@
+// Инкапсулирует все обращения к БД, связанные с товарами и заказами
 class DbService {
   constructor(client) {
     this.client = client;
   }
 
+  // Проверяет логин и пароль пользователя
   async auth(login, password) {
     if (!login || !password) {
       throw new Error("Логин и пароль обязательны");
@@ -14,6 +16,7 @@ class DbService {
     return result.rows.length > 0 ? result.rows[0] : null;
   }
 
+  // Возвращает список товаров с учётом фильтров и сортировки
   async getProducts(filters = {}) {
     let query = "SELECT * FROM products WHERE 1=1";
     const params = [];
@@ -215,6 +218,7 @@ class DbService {
     return photoPath;
   }
 
+  // Возвращает список заказов с фильтрацией по пользователю, статусу и поиску
   async getOrders(userId = null, filters = {}) {
     let query =
       "SELECT o.*, u.full_name, pp.address FROM orders o JOIN users u ON o.user_id = u.id JOIN pickup_points pp ON o.pickup_point_id = pp.id WHERE 1=1";
@@ -301,6 +305,7 @@ class DbService {
     return result.rows.map((r) => r.status);
   }
 
+  // Создаёт новый заказ, при необходимости подбирая клиента по умолчанию
   async addOrder(orderData) {
     if (!orderData || !orderData.pickupPointId) {
       throw new Error("Пункт выдачи обязателен");
@@ -335,6 +340,7 @@ class DbService {
     return result.rows[0];
   }
 
+  // Обновляет основные поля существующего заказа
   async updateOrder(orderId, orderData) {
     const id = Number(orderId);
     if (!Number.isInteger(id) || id <= 0) {
@@ -358,6 +364,7 @@ class DbService {
     return result.rows.length > 0 ? result.rows[0] : null;
   }
 
+  // Удаляет заказ по идентификатору
   async deleteOrder(orderId) {
     const id = Number(orderId);
     if (!Number.isInteger(id) || id <= 0) {
@@ -367,6 +374,7 @@ class DbService {
     return true;
   }
 
+  // Возвращает позиции (товары) внутри указанного заказа
   async getOrderItems(orderId) {
     const result = await this.client.query(
       `SELECT oi.*, p.article, p.name 

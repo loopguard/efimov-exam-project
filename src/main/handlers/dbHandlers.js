@@ -1,3 +1,4 @@
+// Формирует стандартизированный объект ошибки для IPC-ответов
 const createErrorResponse = (error, fallbackMessage, extra = {}) => {
   const errorCode = error && error.code ? error.code : "UNKNOWN_ERROR";
   const message = error && error.message ? error.message : fallbackMessage;
@@ -9,6 +10,7 @@ const createErrorResponse = (error, fallbackMessage, extra = {}) => {
   };
 };
 
+// Универсальная обёртка для безопасного выполнения запросов к БД
 const handleDbCall = async (
   operation,
   logPrefix,
@@ -23,6 +25,7 @@ const handleDbCall = async (
   }
 };
 
+// Регистрирует IPC-обработчики для всех операций с БД
 export function setupDbHandlers(ipcMain, dbService, imageService) {
   ipcMain.handle("db:auth", async (event, login, password) => {
     try {

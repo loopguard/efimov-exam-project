@@ -1,5 +1,6 @@
 import { dialog } from "electron";
 
+// Регистрирует IPC-обработчики для стандартных диалогов Electron
 export function setupDialogHandlers(ipcMain, mainWindow) {
   ipcMain.handle("dialog:showMessage", async (event, options) => {
     const result = await dialog.showMessageBox(mainWindow, {

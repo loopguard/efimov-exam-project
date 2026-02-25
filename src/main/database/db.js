@@ -1,6 +1,7 @@
 import { Client } from "pg";
 import { dbConfig } from "../../config/db.js";
 
+// Создаёт и возвращает подключение к основной базе данных приложения
 async function connectDB() {
   const client = new Client(dbConfig);
 

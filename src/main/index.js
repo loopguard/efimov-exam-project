@@ -13,6 +13,7 @@ import { setupDialogHandlers } from "./handlers/dialogHandlers.js";
 let dbClient = null;
 let mainWindow = null;
 
+// Создаёт главное окно приложения и настраивает его поведение
 function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1200,
@@ -46,6 +47,7 @@ function createWindow() {
   }
 }
 
+// Инициализирует подключение к БД, сервисы и IPC-обработчики
 async function initApp() {
   electronApp.setAppUserModelId("com.electron");
 

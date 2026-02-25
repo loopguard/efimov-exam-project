@@ -10,6 +10,7 @@ const __dirname = path.dirname(__filename);
 
 const POSTGRES_DB_NAME = "postgres";
 
+// Создаёт прикладную базу данных (если её ещё нет) и применяет SQL-схему
 async function initDatabase() {
   const client = new Client({
     ...dbConfig,

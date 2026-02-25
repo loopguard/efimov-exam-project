@@ -30,6 +30,8 @@
 - Также отдельно лежит sql скрипт для создания всех таблиц и вставки данных [import_data.sql](docs/import_data.sql)
 
 ### Документация
+Проект на [github](git@github.com:loopguard/efimov-exam-project.git)
+
 Все артефакты лежат в [docs](docs)
 
 ### Схема работы приложения

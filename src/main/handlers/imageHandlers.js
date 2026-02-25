@@ -1,5 +1,6 @@
 import ImageService from "../services/imageService.js";
 
+// Регистрирует IPC-обработчики для работы с изображениями товаров
 export function setupImageHandlers(ipcMain, imageService) {
   ipcMain.handle(
     "image:save",

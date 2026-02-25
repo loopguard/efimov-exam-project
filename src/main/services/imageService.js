@@ -3,18 +3,21 @@ import { join } from "path";
 import fs from "fs";
 import sharp from "sharp";
 
+// Отвечает за сохранение, поиск и удаление файлов изображений товаров
 class ImageService {
   constructor() {
     this.uploadsDir = join(app.getPath("userData"), "uploads");
     this.ensureUploadsDir();
   }
 
+  // Гарантирует наличие директории для пользовательских загруженных файлов
   ensureUploadsDir() {
     if (!fs.existsSync(this.uploadsDir)) {
       fs.mkdirSync(this.uploadsDir, { recursive: true });
     }
   }
 
+  // Сохраняет изображение товара в userData и приводит его к целевому размеру
   async saveImage(imageData, oldImagePath = null) {
     if (!imageData) {
       throw new Error("Данные изображения не предоставлены");
@@ -49,6 +52,7 @@ class ImageService {
     return relativePath;
   }
 
+  // Возвращает абсолютный путь к сохранённому изображению по относительному пути
   getImagePath(imagePath) {
     if (!imagePath) return null;
 
@@ -62,6 +66,7 @@ class ImageService {
     return null;
   }
 
+  // Удаляет сохранённое изображение из файловой системы
   deleteImage(imagePath) {
     if (!imagePath || !imagePath.startsWith("uploads/")) {
       return;
